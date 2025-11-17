@@ -1,5 +1,5 @@
-using Restaurants.API.Interfaces;
-using Restaurants.API.Services;
+using Restaurants.Application.Interfaces;
+using Restaurants.Application.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 

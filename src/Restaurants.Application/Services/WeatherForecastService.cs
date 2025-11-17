@@ -1,6 +1,7 @@
-using Restaurants.API.Interfaces;
+using Restaurants.Application.Interfaces;
+using Restaurants.Domain.Entities;
 
-namespace Restaurants.API.Services;
+namespace Restaurants.Application.Services;
 
 public class WeatherForecastService : IWeatherForecastService
 {

@@ -1,4 +1,6 @@
-namespace Restaurants.API.Interfaces;
+using Restaurants.Domain.Entities;
+
+namespace Restaurants.Application.Interfaces;
 
 public interface IWeatherForecastService
 {

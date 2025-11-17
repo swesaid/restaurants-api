@@ -1,4 +1,4 @@
-namespace Restaurants.API;
+namespace Restaurants.Domain.Entities;
 
 public class WeatherForecast
 {
