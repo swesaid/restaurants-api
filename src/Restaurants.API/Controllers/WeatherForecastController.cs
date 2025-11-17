@@ -1,6 +1,6 @@
 using Microsoft.AspNetCore.Mvc;
 using Restaurants.API.DTO;
-using Restaurants.API.Interfaces;
+using Restaurants.Application.Interfaces;
 
 namespace Restaurants.API.Controllers;
 
