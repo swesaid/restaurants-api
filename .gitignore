@@ -1,0 +1,59 @@
+# ### .NET Core ###
+# Ignores build output, user-specific files, and local settings.
+
+# Build artifacts
+[Bb]in/
+[Oo]bj/
+
+# User-specific files
+*.user
+*.suo
+*.sln.docstates
+
+# Local settings files (often contain secrets or local connection strings)
+# Make sure to use 'User Secrets' for development secrets.
+appsettings.Development.json
+
+# Local database files
+*.mdf
+*.ldf
+*.sqlite
+*.sqlite-journal
+
+# Publish profiles
+*.Publish.xml
+*.pubxml
+*.publish.ps1
+
+# NuGet packages (for older project styles)
+[Pp]ackages/
+*.nupkg
+
+# Test results and logs
+TestResults/
+*.trx
+*.log
+
+# Visual Studio (for teammates who might use it)
+/.vs/
+
+---
+
+# ### JetBrains Rider ###
+# Ignores Rider's project-specific settings and user preferences.
+
+# Rider project settings
+/.idea/
+
+# Rider user-specific settings
+*.DotSettings.user
+
+---
+
+# ### macOS ###
+# Ignores common macOS system files.
+
+.DS_Store
+._*
+.Spotlight-V100
+.Trashes
