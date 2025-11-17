@@ -1,0 +1,44 @@
+@host = http://localhost
+@port = 5215
+@RestaurantsAPI_HostAddress = {{host}}:{{port}}
+
+#GET {{RestaurantsAPI_HostAddress}}/weatherforecast/
+#Accept: application/json
+#ProjectUrl: {{$projectUrl}}
+#Guid: {{$guid}}
+#LocalDate: {{$datetime iso8601}}
+#Random-int: {{$randomInt}}
+
+#Valid Request
+
+POST {{RestaurantsAPI_HostAddress}}/api/weatherforecast/generate?count=2
+Content-Type: application/json
+
+{
+   "minimumTemperatureC" : -22,
+   "maximumTemperatureC" :  55
+}
+
+###
+
+#Invalid request. Invalid count value
+
+POST {{RestaurantsAPI_HostAddress}}/api/weatherforecast/generate?count=0
+Content-Type: application/json
+
+{
+  "minimumTemperatureC" : -22,
+  "maximumTemperatureC" :  55
+}
+
+###
+
+#Invalid request. Maximum temperature is less than or equal to minimum.
+
+POST {{RestaurantsAPI_HostAddress}}/api/weatherforecast/generate?count=2
+Content-Type: application/json
+
+{
+  "minimumTemperatureC" : 0,
+  "maximumTemperatureC" :  0
+}
