@@ -10,7 +10,7 @@ using Restaurants.Infrastructure.Persistence;
 
 namespace Restaurants.Infrastructure.Migrations
 {
-    [DbContext(typeof(RestaurantsDbContext))]
+    [DbContext(typeof(RestaurantDbContext))]
     [Migration("20251118145317_Initial")]
     partial class Initial
     {
