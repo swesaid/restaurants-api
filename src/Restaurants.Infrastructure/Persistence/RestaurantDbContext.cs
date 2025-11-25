@@ -3,9 +3,9 @@ using Restaurants.Domain.Entities;
 
 namespace Restaurants.Infrastructure.Persistence;
 
-internal class RestaurantsDbContext : DbContext
+internal class RestaurantDbContext : DbContext
 {
-    public RestaurantsDbContext(DbContextOptions<RestaurantsDbContext> options) 
+    public RestaurantDbContext(DbContextOptions<RestaurantDbContext> options) 
         : base(options)
     {
         

@@ -11,7 +11,7 @@ using Restaurants.Infrastructure.Persistence;
 
 namespace Restaurants.Infrastructure.Migrations
 {
-    [DbContext(typeof(RestaurantsDbContext))]
+    [DbContext(typeof(RestaurantDbContext))]
     [Migration("20251118153919_AddKiloCaloriesToDishes")]
     partial class AddKiloCaloriesToDishes
     {
