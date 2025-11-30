@@ -1,9 +1,9 @@
 using AutoMapper;
 using FluentValidation;
 using Restaurants.Application.DTO;
-using Restaurants.Application.Interfaces;
 using Restaurants.Domain.Entities;
 using Restaurants.Domain.Exceptions;
+using Restaurants.Domain.Repositories;
 
 namespace Restaurants.Application.Services;
 

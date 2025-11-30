@@ -1,6 +1,6 @@
 using Restaurants.Application.DTO;
 
-namespace Restaurants.Application.Interfaces;
+namespace Restaurants.Application.Services;
 
 public interface IRestaurantService
 {
