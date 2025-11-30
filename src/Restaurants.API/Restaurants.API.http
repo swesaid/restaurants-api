@@ -2,43 +2,90 @@
 @port = 5215
 @RestaurantsAPI_HostAddress = {{host}}:{{port}}
 
-#GET {{RestaurantsAPI_HostAddress}}/weatherforecast/
-#Accept: application/json
-#ProjectUrl: {{$projectUrl}}
-#Guid: {{$guid}}
-#LocalDate: {{$datetime iso8601}}
-#Random-int: {{$randomInt}}
 
-#Valid Request
+### Getting All restaurants
 
-POST {{RestaurantsAPI_HostAddress}}/api/weatherforecast/generate?count=2
+GET {{RestaurantsAPI_HostAddress}}/api/restaurants
+
+### Getting restaurant by ID
+
+GET {{RestaurantsAPI_HostAddress}}/api/restaurants/2
+
+### Valid request
+
+POST {{RestaurantsAPI_HostAddress}}/api/restaurants
 Content-Type: application/json
 
 {
-   "minimumTemperatureC" : -22,
-   "maximumTemperatureC" :  55
+  "Name": "Spicy Grill",
+  "Description": "Authentic spicy food",
+  "Category": "Indian",
+  "HasDelivery": true,
+  "ContactEmail": "info@spicygrill.com",
+  "ContactNumber": "555-123-456",
+  "Address": 
+  {
+    "City": "London",
+    "Street": "Oxford Street 15",
+    "PostalCode": "W1D 2DH"
+  }
 }
 
-###
+### Valid request
 
-#Invalid request. Invalid count value
-
-POST {{RestaurantsAPI_HostAddress}}/api/weatherforecast/generate?count=0
+POST {{RestaurantsAPI_HostAddress}}/api/restaurants
 Content-Type: application/json
 
 {
-  "minimumTemperatureC" : -22,
-  "maximumTemperatureC" :  55
+  "Name": "Golden Lotus",
+  "Description": "Traditional Asian cuisine with a modern twist",
+  "Category": "Japanese",
+  "HasDelivery": false,
+  "ContactEmail": "contact@goldenlotus.jp",
+  "ContactNumber": "555-987-654",
+  "Address": {
+    "City": "Tokyo",
+    "Street": "Shibuya Crossing 21",
+    "PostalCode": "15-432"
+  }
 }
 
-###
 
-#Invalid request. Maximum temperature is less than or equal to minimum.
+### Invalid request with invalid category
 
-POST {{RestaurantsAPI_HostAddress}}/api/weatherforecast/generate?count=2
+POST {{RestaurantsAPI_HostAddress}}/api/restaurants
 Content-Type: application/json
 
 {
-  "minimumTemperatureC" : 0,
-  "maximumTemperatureC" :  0
+  "Name": "Random Place",
+  "Description": "Some description",
+  "Category": "Russian",
+  "HasDelivery": true,
+  "ContactEmail": "test@example.com",
+  "ContactNumber": "555-100-200",
+  "Address": {
+    "City": "Berlin",
+    "Street": "Some Street 8",
+    "PostalCode": "12-345"
+  }
 }
+
+### Invalid request with 'Name', 'ContactEmail' fields broken
+
+POST {{RestaurantsAPI_HostAddress}}/api/restaurants
+Content-Type: application/json
+
+{
+  "Name": "",
+  "Description": "",
+  "Category": "Indian",
+  "HasDelivery": true,
+  "ContactEmail": "not-an-email",
+  "ContactNumber": "123",
+  "Address": {
+    "City": "",
+    "Street": "",
+    "PostalCode": null
+  }
+}
+

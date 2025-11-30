@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Mvc;
+using Restaurants.Application.DTO;
 using Restaurants.Application.Interfaces;
 
 namespace Restaurants.API.Controllers;
@@ -33,5 +34,14 @@ public class RestaurantController : ControllerBase
         {
             return BadRequest(ex.Message);
         }
+    }
+
+    [HttpPost]
+    public async Task<IActionResult> CreateRestaurantAsync(CreateRestaurantDto dto)
+    {
+        //TODO: Add validation logic using FluentValidation
+        
+        int id = await _restaurantService.CreateRestaurantAsync(dto);
+        return CreatedAtAction(nameof(GetRestaurantById), new { id = id }, dto);
     }
 }
