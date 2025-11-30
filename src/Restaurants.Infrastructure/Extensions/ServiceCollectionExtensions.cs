@@ -1,7 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
-using Restaurants.Application.Interfaces;
+using Restaurants.Domain.Repositories;
 using Restaurants.Infrastructure.DataSeeders;
 using Restaurants.Infrastructure.Persistence;
 using Restaurants.Infrastructure.Repositories;
