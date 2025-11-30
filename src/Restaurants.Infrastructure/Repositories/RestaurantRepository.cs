@@ -15,8 +15,20 @@ internal class RestaurantRepository : IRestaurantRepository
     }
 
     public async Task<IEnumerable<Restaurant>> GetAllAsync()
-        => await _context.Restaurants.ToListAsync();
+        => await _context.Restaurants.Include(x => x.Dishes)
+                                     .ToListAsync();
 
     public async Task<Restaurant?> GetByIdAsync(int id) 
-        => await _context.Restaurants.FindAsync(id);
+        => await _context.Restaurants.Include(x => x.Dishes)
+                                     .FirstOrDefaultAsync(x => x.Id == id);
+
+    public async Task<int> AddAsync(Restaurant restaurant)
+    {
+       ArgumentNullException.ThrowIfNull(restaurant);
+        
+        await _context.Restaurants.AddAsync(restaurant);
+        await _context.SaveChangesAsync();
+        
+        return restaurant.Id;
+    }
 }

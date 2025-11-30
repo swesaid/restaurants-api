@@ -2,6 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Restaurants.Application.Interfaces;
+using Restaurants.Infrastructure.DataSeeders;
 using Restaurants.Infrastructure.Persistence;
 using Restaurants.Infrastructure.Repositories;
 
@@ -18,5 +19,6 @@ public static class ServiceCollectionExtensions
         services.AddDbContext<RestaurantDbContext>(options => options.UseSqlServer(connectionString));
         
         services.AddScoped<IRestaurantRepository, RestaurantRepository>();
+        services.AddScoped<IDataSeeder, RestaurantDataSeeder>();
     }
 }

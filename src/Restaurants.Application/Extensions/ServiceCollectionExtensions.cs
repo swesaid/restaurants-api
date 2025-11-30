@@ -1,3 +1,4 @@
+using FluentValidation;
 using Microsoft.Extensions.DependencyInjection;
 using Restaurants.Application.Interfaces;
 using Restaurants.Application.Services;
@@ -8,8 +9,12 @@ public static class ServiceCollectionExtensions
 {
     public static void AddApplication(this IServiceCollection services)
     {
+        var assembly = typeof(ServiceCollectionExtensions).Assembly;
+        
         ArgumentNullException.ThrowIfNull(services, nameof(services));
         
         services.AddScoped<IRestaurantService, RestaurantService>();
+        services.AddAutoMapper(assembly);
+        services.AddValidatorsFromAssembly(assembly);
     }
 }

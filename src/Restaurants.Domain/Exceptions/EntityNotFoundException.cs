@@ -4,13 +4,16 @@ public class EntityNotFoundException : Exception
 {
     public EntityNotFoundException()
     {
+        
     }
-
+    
     public EntityNotFoundException(string message) : base(message)
     {
+        
     }
 
-    public EntityNotFoundException(string message, Exception inner) : base(message, inner)
+    public EntityNotFoundException(string message, Exception inner) 
+        : base(message, inner)
     {
 
     }
@@ -20,6 +23,7 @@ public class EntityNotFoundException : Exception
     {
 
     }
+    
     public EntityNotFoundException(int id, Exception inner)
         : base($"No entity was found with id = {id}", inner)
     {
@@ -37,5 +41,4 @@ public class EntityNotFoundException : Exception
     {
 
     }
-
 }
