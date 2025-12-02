@@ -1,6 +1,8 @@
+using MediatR;
 using Microsoft.AspNetCore.Mvc;
-using Restaurants.Application.DTO;
-using Restaurants.Application.Services;
+using Restaurants.Application.Restaurants.Commands.CreateRestaurant;
+using Restaurants.Application.Restaurants.Queries.GetAllRestaurants;
+using Restaurants.Application.Restaurants.Queries.GetRestaurantById;
 
 namespace Restaurants.API.Controllers;
 
@@ -8,17 +10,17 @@ namespace Restaurants.API.Controllers;
 [Route("api/restaurants")]
 public class RestaurantController : ControllerBase
 {
-    private readonly IRestaurantService _restaurantService;
+    private readonly IMediator _mediator;
 
-    public RestaurantController(IRestaurantService restaurantService)
+    public RestaurantController(IMediator mediator)
     {
-        _restaurantService = restaurantService;
+        _mediator = mediator;
     }
 
     [HttpGet]
     public async Task<IActionResult> GetAllRestaurants()
     {
-        var restaurants = await _restaurantService.GetAllRestaurantsAsync();
+        var restaurants = await _mediator.Send(new GetAllRestaurantsQuery());
         return Ok(restaurants);
     }
 
@@ -27,7 +29,7 @@ public class RestaurantController : ControllerBase
     {
         try
         {
-            var restaurant = await _restaurantService.GetRestaurantAsync(id);
+            var restaurant = await _mediator.Send(new GetRestaurantByIdQuery(id));
             return Ok(restaurant);
         }
         catch(Exception ex)
@@ -37,11 +39,9 @@ public class RestaurantController : ControllerBase
     }
 
     [HttpPost]
-    public async Task<IActionResult> CreateRestaurantAsync(CreateRestaurantDto dto)
+    public async Task<IActionResult> CreateRestaurantAsync(CreateRestaurantCommand command)
     {
-        //TODO: Add validation logic using FluentValidation
-        
-        int id = await _restaurantService.CreateRestaurantAsync(dto);
-        return CreatedAtAction(nameof(GetRestaurantById), new { id = id }, dto);
+        int id = await _mediator.Send(command);
+        return CreatedAtAction(nameof(GetRestaurantById), new { id = id }, command);
     }
 }

@@ -1,4 +1,4 @@
-namespace Restaurants.Application.DTO;
+namespace Restaurants.Application.Dishes.DTO;
 
 public class DishDto
 {

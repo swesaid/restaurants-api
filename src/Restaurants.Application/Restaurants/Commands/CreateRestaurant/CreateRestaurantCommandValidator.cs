@@ -1,11 +1,10 @@
 using System.Collections.Immutable;
 using FluentValidation;
-using Restaurants.Application.DTO;
 using Restaurants.Domain.Constants;
 
-namespace Restaurants.Application.Validators.Restaurant;
+namespace Restaurants.Application.Restaurants.Commands.CreateRestaurant;
 
-public class CreateRestaurantDtoValidator : AbstractValidator<CreateRestaurantDto>
+public class CreateRestaurantCommandValidator : AbstractValidator<CreateRestaurantCommand>
 {
     private static readonly ImmutableHashSet<string> ValidCategories = ImmutableHashSet.Create
     (
@@ -16,7 +15,7 @@ public class CreateRestaurantDtoValidator : AbstractValidator<CreateRestaurantDt
         "Indian"
     );
     
-    public CreateRestaurantDtoValidator()
+    public CreateRestaurantCommandValidator()
     {
         RuleFor(dto => dto.Name)
             .Length(DomainConstants.RestaurantNameMinLength, DomainConstants.RestaurantNameMaxLength);

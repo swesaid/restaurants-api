@@ -1,5 +1,5 @@
 using AutoMapper;
-using Restaurants.Application.DTO;
+using Restaurants.Application.Dishes.DTO;
 using Restaurants.Domain.Entities;
 
 namespace Restaurants.Application.MappingProfiles;

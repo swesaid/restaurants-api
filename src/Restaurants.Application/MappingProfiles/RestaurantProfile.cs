@@ -1,5 +1,6 @@
 using AutoMapper;
-using Restaurants.Application.DTO;
+using Restaurants.Application.Restaurants.Commands.CreateRestaurant;
+using Restaurants.Application.Restaurants.DTO;
 using Restaurants.Domain.Entities;
 
 namespace Restaurants.Application.MappingProfiles;
@@ -18,7 +19,7 @@ internal class RestaurantProfile : Profile
                 }))
             .ForMember(dest => dest.Dishes, opt => opt.MapFrom(src => src.Dishes));
 
-        CreateMap<CreateRestaurantDto, Restaurant>()
+        CreateMap<CreateRestaurantCommand, Restaurant>()
             .ForMember(dest => dest.Address, opt => opt.MapFrom(
                 src => src.Address == null ? null : new Address
                 {
