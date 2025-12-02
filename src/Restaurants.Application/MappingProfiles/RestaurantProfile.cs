@@ -1,5 +1,6 @@
 using AutoMapper;
 using Restaurants.Application.Restaurants.Commands.CreateRestaurant;
+using Restaurants.Application.Restaurants.Commands.UpdateRestaurant;
 using Restaurants.Application.Restaurants.DTO;
 using Restaurants.Domain.Entities;
 
@@ -27,5 +28,8 @@ internal class RestaurantProfile : Profile
                     Street = src.Address.Street,
                     PostalCode = src.Address.PostalCode
                 }));
+
+        CreateMap<UpdateRestaurantCommand, Restaurant>()
+            .ForMember(dest => dest.Id, opt => opt.Ignore());
     }
 }

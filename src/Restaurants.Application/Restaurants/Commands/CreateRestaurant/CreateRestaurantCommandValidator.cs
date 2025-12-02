@@ -17,22 +17,22 @@ public class CreateRestaurantCommandValidator : AbstractValidator<CreateRestaura
     
     public CreateRestaurantCommandValidator()
     {
-        RuleFor(dto => dto.Name)
+        RuleFor(command => command.Name)
             .Length(DomainConstants.RestaurantNameMinLength, DomainConstants.RestaurantNameMaxLength);
 
-        RuleFor(dto => dto.Category)
+        RuleFor(command => command.Category)
             .Must(ValidCategories.Contains)
             .WithMessage("Invalid category. Please choose from the valid categories.");
 
-        RuleFor(dto => dto.ContactEmail)
+        RuleFor(command => command.ContactEmail)
             .EmailAddress()
             .WithMessage("Please provide a valid email address");
 
-        RuleFor(dto => dto.Address)
+        RuleFor(command => command.Address)
             .NotNull()
             .DependentRules(() =>
             {
-                RuleFor(dto => dto.Address!.PostalCode)
+                RuleFor(command => command.Address!.PostalCode)
                     .Matches(DomainConstants.PostalCodeRegex)
                     .WithMessage("Please provide a valid postal code (XX-XXX).");
             });

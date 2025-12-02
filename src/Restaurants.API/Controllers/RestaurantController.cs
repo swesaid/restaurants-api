@@ -1,6 +1,8 @@
 using MediatR;
 using Microsoft.AspNetCore.Mvc;
 using Restaurants.Application.Restaurants.Commands.CreateRestaurant;
+using Restaurants.Application.Restaurants.Commands.DeleteRestaurant;
+using Restaurants.Application.Restaurants.Commands.UpdateRestaurant;
 using Restaurants.Application.Restaurants.Queries.GetAllRestaurants;
 using Restaurants.Application.Restaurants.Queries.GetRestaurantById;
 
@@ -34,7 +36,7 @@ public class RestaurantController : ControllerBase
         }
         catch(Exception ex)
         {
-            return BadRequest(ex.Message);
+            return NotFound(ex.Message);
         }
     }
 
@@ -42,6 +44,37 @@ public class RestaurantController : ControllerBase
     public async Task<IActionResult> CreateRestaurantAsync(CreateRestaurantCommand command)
     {
         int id = await _mediator.Send(command);
-        return CreatedAtAction(nameof(GetRestaurantById), new { id = id }, command);
+        return CreatedAtAction(nameof(GetRestaurantById), new { id }, command);
+    }
+
+    [HttpDelete("{id:int}")]
+    public async Task<IActionResult> DeleteRestaurant(int id)
+    {
+        try
+        {
+            await _mediator.Send(new DeleteRestaurantCommand(id));
+            return NoContent();
+        }
+        catch (Exception ex)
+        {
+            return NotFound(ex.Message);
+        }
+    }
+
+    [HttpPatch("{id:int}")]
+    public async Task<IActionResult> UpdateRestaurant(int id, UpdateRestaurantCommand command)
+    {
+        try
+        {
+            command.Id = id;
+            
+            await _mediator.Send(command);
+            
+            return NoContent();
+        }
+        catch(Exception ex)
+        {
+            return NotFound(ex.Message);
+        }
     }
 }

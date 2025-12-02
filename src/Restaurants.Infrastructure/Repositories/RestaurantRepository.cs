@@ -15,7 +15,8 @@ internal class RestaurantRepository : IRestaurantRepository
     }
 
     public async Task<IEnumerable<Restaurant>> GetAllAsync()
-        => await _context.Restaurants.Include(x => x.Dishes)
+        => await _context.Restaurants.AsNoTracking()
+                                     .Include(x => x.Dishes)
                                      .ToListAsync();
 
     public async Task<Restaurant?> GetByIdAsync(int id) 
@@ -27,8 +28,30 @@ internal class RestaurantRepository : IRestaurantRepository
        ArgumentNullException.ThrowIfNull(restaurant);
         
         await _context.Restaurants.AddAsync(restaurant);
-        await _context.SaveChangesAsync();
         
         return restaurant.Id;
     }
+
+    public async Task<bool> DeleteAsync(int id)
+    {
+        var restaurant = await _context.Restaurants.Include(x => x.Dishes)
+                                                   .FirstOrDefaultAsync(x => x.Id == id);
+        if (restaurant is null)
+        {
+            return false;
+        }
+        
+        _context.Restaurants.Remove(restaurant);
+        
+        return true;
+    }
+
+    public void Update(Restaurant restaurant)
+    {
+        ArgumentNullException.ThrowIfNull(restaurant);
+        
+        _context.Restaurants.Update(restaurant);
+    }
+
+    public async Task SaveChangesAsync() => await _context.SaveChangesAsync();
 }
