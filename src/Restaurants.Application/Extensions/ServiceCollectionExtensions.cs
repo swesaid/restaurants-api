@@ -1,6 +1,5 @@
 using FluentValidation;
 using Microsoft.Extensions.DependencyInjection;
-using Restaurants.Application.Services;
 
 namespace Restaurants.Application.Extensions;
 
@@ -12,7 +11,7 @@ public static class ServiceCollectionExtensions
         
         ArgumentNullException.ThrowIfNull(services, nameof(services));
         
-        services.AddScoped<IRestaurantService, RestaurantService>();
+        services.AddMediatR(cfg => cfg.RegisterServicesFromAssembly(applicationAssembly));
         services.AddAutoMapper(applicationAssembly);
         services.AddValidatorsFromAssembly(applicationAssembly);
     }
