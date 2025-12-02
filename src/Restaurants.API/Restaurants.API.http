@@ -89,3 +89,18 @@ Content-Type: application/json
   }
 }
 
+### Deleting restaurant
+
+DELETE {{RestaurantsAPI_HostAddress}}/api/restaurants/5
+
+### Updating restaurant
+
+PATCH {{RestaurantsAPI_HostAddress}}/api/restaurants/4
+Content-Type: application/json
+
+{
+  "Name": "Tokyo Drift",
+  "Description": "",
+  "Category": "Japanese"
+}
+

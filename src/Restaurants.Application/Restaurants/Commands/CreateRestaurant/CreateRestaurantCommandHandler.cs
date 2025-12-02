@@ -35,6 +35,9 @@ public class CreateRestaurantCommandHandler : IRequestHandler<CreateRestaurantCo
         var restaurant = _mapper.Map<Domain.Entities.Restaurant>(request);
         
         int id = await _restaurantRepository.AddAsync(restaurant);
+        
+        await _restaurantRepository.SaveChangesAsync();
+        
         return id;
     }
 }
