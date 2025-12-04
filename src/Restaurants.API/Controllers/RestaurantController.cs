@@ -62,7 +62,7 @@ public class RestaurantController : ControllerBase
     }
 
     [HttpPatch("{id:int}")]
-    public async Task<IActionResult> UpdateRestaurant(int id, UpdateRestaurantCommand command)
+    public async Task<IActionResult> UpdateRestaurant([FromRoute] int id, [FromBody] UpdateRestaurantCommand command)
     {
         try
         {
