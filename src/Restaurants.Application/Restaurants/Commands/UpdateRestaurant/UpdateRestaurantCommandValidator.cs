@@ -23,9 +23,5 @@ public class UpdateRestaurantCommandValidator : AbstractValidator<UpdateRestaura
         
         RuleFor(command => command.Name)
             .Length(DomainConstants.RestaurantNameMinLength, DomainConstants.RestaurantNameMaxLength);
-
-        RuleFor(command => command.Category)
-            .Must(ValidCategories.Contains)
-            .WithMessage("Invalid category. Please choose from the valid categories.");
     }
 }

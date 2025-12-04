@@ -89,18 +89,18 @@ Content-Type: application/json
   }
 }
 
-### Deleting restaurant
+### Delete restaurant request
 
-DELETE {{RestaurantsAPI_HostAddress}}/api/restaurants/5
+DELETE {{RestaurantsAPI_HostAddress}}/api/restaurants/99
 
-### Updating restaurant
+### Valid update restaurant request
 
 PATCH {{RestaurantsAPI_HostAddress}}/api/restaurants/4
 Content-Type: application/json
 
 {
-  "Name": "Tokyo Drift",
-  "Description": "",
-  "Category": "Japanese"
+  "Name": "Golden Lotus",
+  "Description": "Traditional Asian cuisine with a modern twist",
+  "HasDelivery": true
 }
 
