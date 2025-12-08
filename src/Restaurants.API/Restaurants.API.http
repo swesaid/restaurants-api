@@ -50,6 +50,27 @@ Content-Type: application/json
   }
 }
 
+### Valid request
+
+POST {{RestaurantsAPI_HostAddress}}/api/restaurants
+Content-Type: application/json
+
+{
+  "Name": "La Bella Vita",
+  "Description": "Authentic Italian dishes, pasta and pizza made fresh daily",
+  "Category": "Italian",
+  "HasDelivery": true,
+  "ContactEmail": "info@labellavita.it",
+  "ContactNumber": "555-321-876",
+  "Address": 
+  {
+    "City": "Rome",
+    "Street": "Via del Corso 12",
+    "PostalCode": "00-186"
+  }
+}
+
+
 
 ### Invalid request with invalid category
 
@@ -91,7 +112,7 @@ Content-Type: application/json
 
 ### Delete restaurant request
 
-DELETE {{RestaurantsAPI_HostAddress}}/api/restaurants/99
+DELETE {{RestaurantsAPI_HostAddress}}/api/restaurants/
 
 ### Valid update restaurant request
 
