@@ -1,6 +1,7 @@
 using AutoMapper;
 using FluentValidation;
 using MediatR;
+using Microsoft.Extensions.Logging;
 using Restaurants.Domain.Exceptions;
 using Restaurants.Domain.Repositories;
 
@@ -11,14 +12,17 @@ public class UpdateRestaurantCommandHandler : IRequestHandler<UpdateRestaurantCo
     private readonly IRestaurantRepository _restaurantRepository;
     private readonly IMapper _mapper;
     private readonly IValidator<UpdateRestaurantCommand> _updateRestaurantCommandValidator;
+    private readonly ILogger<UpdateRestaurantCommandHandler> _logger;
 
     public UpdateRestaurantCommandHandler(IRestaurantRepository restaurantRepository, 
                                           IMapper mapper, 
-                                          IValidator<UpdateRestaurantCommand> updateRestaurantCommandValidator)
+                                          IValidator<UpdateRestaurantCommand> updateRestaurantCommandValidator, 
+                                          ILogger<UpdateRestaurantCommandHandler> logger)
     {
         _restaurantRepository = restaurantRepository;
         _mapper = mapper;
         _updateRestaurantCommandValidator = updateRestaurantCommandValidator;
+        _logger = logger;
     }
     
     public async Task Handle(UpdateRestaurantCommand request, CancellationToken cancellationToken)
@@ -44,5 +48,7 @@ public class UpdateRestaurantCommandHandler : IRequestHandler<UpdateRestaurantCo
         _restaurantRepository.Update(restaurant);
         
         await _restaurantRepository.SaveChangesAsync();
+        
+        _logger.LogInformation("Successfully updated Restaurant with id = {Id}", id);
     }
 }

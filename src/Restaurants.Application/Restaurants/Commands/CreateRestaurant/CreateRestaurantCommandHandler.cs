@@ -1,6 +1,8 @@
 using AutoMapper;
 using FluentValidation;
 using MediatR;
+using Microsoft.Extensions.Logging;
+using Restaurants.Domain.Entities;
 using Restaurants.Domain.Exceptions;
 using Restaurants.Domain.Repositories;
 
@@ -11,14 +13,17 @@ public class CreateRestaurantCommandHandler : IRequestHandler<CreateRestaurantCo
     private readonly IRestaurantRepository _restaurantRepository;
     private readonly IMapper _mapper;
     private readonly IValidator<CreateRestaurantCommand> _createRestaurantCommandValidator;
+    private readonly ILogger<CreateRestaurantCommandHandler> _logger;
 
     public CreateRestaurantCommandHandler(IRestaurantRepository restaurantRepository, 
                                           IMapper mapper, 
-                                          IValidator<CreateRestaurantCommand> createRestaurantCommandValidator)
+                                          IValidator<CreateRestaurantCommand> createRestaurantCommandValidator, 
+                                          ILogger<CreateRestaurantCommandHandler> logger)
     {
         _restaurantRepository = restaurantRepository;
         _mapper = mapper;
         _createRestaurantCommandValidator = createRestaurantCommandValidator;
+        _logger = logger;
     }
 
     public async Task<int> Handle(CreateRestaurantCommand request, CancellationToken cancellationToken)
@@ -26,18 +31,19 @@ public class CreateRestaurantCommandHandler : IRequestHandler<CreateRestaurantCo
         ArgumentNullException.ThrowIfNull(request);
         
         var validationResult = await _createRestaurantCommandValidator.ValidateAsync(request, cancellationToken);
-
+        
         if (!validationResult.IsValid)
         {
             throw new RestaurantValidationException(validationResult.Errors);
         }
         
-        var restaurant = _mapper.Map<Domain.Entities.Restaurant>(request);
+        var restaurant = _mapper.Map<Restaurant>(request);
         
-        int id = await _restaurantRepository.AddAsync(restaurant);
-        
+        await _restaurantRepository.AddAsync(restaurant);
         await _restaurantRepository.SaveChangesAsync();
         
-        return id;
+        _logger.LogInformation("Successfully created Restaurant with id = {Id}", restaurant.Id);
+        
+        return restaurant.Id;
     }
 }

@@ -1,4 +1,4 @@
-namespace Restaurants.Domain.Constants;
+namespace Restaurants.Domain;
 
 public static class DomainConstants
 {
@@ -10,5 +10,4 @@ public static class DomainConstants
     #region Address
     public const string PostalCodeRegex = @"^\d{2}-\d{3}$";
     #endregion
-
 }

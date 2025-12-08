@@ -20,6 +20,7 @@ public class GetAllRestaurantsQueryHandler : IRequestHandler<GetAllRestaurantsQu
     public async Task<IEnumerable<RestaurantDto>> Handle(GetAllRestaurantsQuery request, CancellationToken cancellationToken)
     {
         var restaurants = await _restaurantRepository.GetAllAsync();
+        
         return _mapper.Map<IEnumerable<RestaurantDto>>(restaurants);
     }
 }

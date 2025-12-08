@@ -14,14 +14,11 @@ internal class RestaurantDataSeeder : IDataSeeder
 
     public async Task SeedAsync()
     {
-        if (await _context.Database.CanConnectAsync())
+        if (await _context.Database.CanConnectAsync() && !_context.Restaurants.Any())
         {
-            if (!_context.Restaurants.Any())
-            {
-                var restaurants = GetRestaurants();
-                _context.Restaurants.AddRange(restaurants);
-                await _context.SaveChangesAsync();
-            }
+            var restaurants = GetRestaurants();
+            _context.Restaurants.AddRange(restaurants);
+            await _context.SaveChangesAsync();
         }
     }
     

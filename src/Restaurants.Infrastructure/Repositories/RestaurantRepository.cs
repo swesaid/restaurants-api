@@ -23,13 +23,11 @@ internal class RestaurantRepository : IRestaurantRepository
         => await _context.Restaurants.Include(x => x.Dishes)
                                      .FirstOrDefaultAsync(x => x.Id == id);
 
-    public async Task<int> AddAsync(Restaurant restaurant)
+    public async Task AddAsync(Restaurant restaurant)
     {
        ArgumentNullException.ThrowIfNull(restaurant);
-        
-        await _context.Restaurants.AddAsync(restaurant);
-        
-        return restaurant.Id;
+       
+       await _context.Restaurants.AddAsync(restaurant);
     }
 
     public async Task<bool> DeleteAsync(int id)
