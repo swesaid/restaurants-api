@@ -17,11 +17,5 @@
       <PackageReference Include="MediatR" Version="13.0.0" />
       <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" Version="8.0.2" />
     </ItemGroup>
-
-    <ItemGroup>
-      <Folder Include="Dishes\Commands\" />
-      <Folder Include="Dishes\Queries\" />
-      <Folder Include="DTO\" />
-    </ItemGroup>
-
+    
 </Project>
