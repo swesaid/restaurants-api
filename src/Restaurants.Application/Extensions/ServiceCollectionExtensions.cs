@@ -8,7 +8,7 @@ public static class ServiceCollectionExtensions
 {
     public static void AddApplication(this IServiceCollection services)
     {
-        var applicationAssembly = typeof(ServiceCollectionExtensions).Assembly;
+        var applicationAssembly = typeof(AssemblyReference).Assembly;
         
         ArgumentNullException.ThrowIfNull(services);
         
