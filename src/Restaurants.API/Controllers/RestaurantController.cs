@@ -47,15 +47,8 @@ public class RestaurantController : ControllerBase
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<ActionResult<RestaurantDto>> GetRestaurantById([FromRoute] int id)
     {
-        try
-        {
-            var restaurant = await _mediator.Send(new GetRestaurantByIdQuery(id));
-            return Ok(restaurant);
-        }
-        catch(Exception ex)
-        {
-            return NotFound(ex.Message);
-        }
+       var restaurant = await _mediator.Send(new GetRestaurantByIdQuery(id));
+       return Ok(restaurant);
     }
 
     /// <summary>
@@ -87,15 +80,8 @@ public class RestaurantController : ControllerBase
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<IActionResult> DeleteRestaurant([FromRoute] int id)
     {
-        try
-        {
-            await _mediator.Send(new DeleteRestaurantCommand(id));
-            return NoContent();
-        }
-        catch (Exception ex)
-        {
-            return NotFound(ex.Message);
-        }
+        await _mediator.Send(new DeleteRestaurantCommand(id));
+        return NoContent();
     }
     
     /// <summary>
@@ -113,17 +99,9 @@ public class RestaurantController : ControllerBase
     [ProducesResponseType(typeof(ValidationProblemDetails), StatusCodes.Status400BadRequest)]
     public async Task<IActionResult> UpdateRestaurant([FromRoute] int id, [FromBody] UpdateRestaurantCommand command)
     {
-        try
-        {
-            command.Id = id;
-            
-            await _mediator.Send(command);
-            
-            return NoContent();
-        }
-        catch(Exception ex)
-        {
-            return NotFound(ex.Message);
-        }
+        command.Id = id;
+        await _mediator.Send(command); 
+        
+        return NoContent();
     }
 }
