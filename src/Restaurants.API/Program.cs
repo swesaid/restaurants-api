@@ -1,4 +1,5 @@
 using Microsoft.OpenApi;
+using Restaurants.API.Middlewares;
 using Restaurants.Application.Extensions;
 using Restaurants.Infrastructure.DataSeeders;
 using Restaurants.Infrastructure.Extensions;
@@ -38,6 +39,8 @@ builder.Services.AddSwaggerGen(options =>
 var app = builder.Build();
 
 app.UseSerilogRequestLogging();
+
+app.UseMiddleware<ExceptionHandlingMiddleware>();
 
 var scope = app.Services.CreateScope();
 var dataSeeder = scope.ServiceProvider.GetRequiredService<IDataSeeder>();

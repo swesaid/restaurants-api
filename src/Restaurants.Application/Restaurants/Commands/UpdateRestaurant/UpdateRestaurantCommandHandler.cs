@@ -4,6 +4,7 @@ using MediatR;
 using Microsoft.Extensions.Logging;
 using Restaurants.Domain.Exceptions;
 using Restaurants.Domain.Repositories;
+using ValidationException = Restaurants.Domain.Exceptions.ValidationException;
 
 namespace Restaurants.Application.Restaurants.Commands.UpdateRestaurant;
 
@@ -33,7 +34,7 @@ public class UpdateRestaurantCommandHandler : IRequestHandler<UpdateRestaurantCo
 
         if (!validationResult.IsValid)
         {
-            throw new RestaurantValidationException(validationResult.Errors);
+            throw new ValidationException(validationResult.Errors);
         }
         
         var restaurant = await _restaurantRepository.GetByIdAsync(id);

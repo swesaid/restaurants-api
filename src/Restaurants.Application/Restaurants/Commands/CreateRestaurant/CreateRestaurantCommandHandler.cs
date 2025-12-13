@@ -3,8 +3,8 @@ using FluentValidation;
 using MediatR;
 using Microsoft.Extensions.Logging;
 using Restaurants.Domain.Entities;
-using Restaurants.Domain.Exceptions;
 using Restaurants.Domain.Repositories;
+using ValidationException = Restaurants.Domain.Exceptions.ValidationException;
 
 namespace Restaurants.Application.Restaurants.Commands.CreateRestaurant;
 
@@ -34,7 +34,7 @@ public class CreateRestaurantCommandHandler : IRequestHandler<CreateRestaurantCo
         
         if (!validationResult.IsValid)
         {
-            throw new RestaurantValidationException(validationResult.Errors);
+            throw new ValidationException(validationResult.Errors);
         }
         
         var restaurant = _mapper.Map<Restaurant>(request);
