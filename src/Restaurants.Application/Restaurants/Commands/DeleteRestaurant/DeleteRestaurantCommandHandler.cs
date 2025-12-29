@@ -30,7 +30,7 @@ public class DeleteRestaurantCommandHandler : IRequestHandler<DeleteRestaurantCo
             throw new RestaurantNotFoundException(id);
         }
         
-        _logger.LogInformation("Successfully deleted Restaurant with id = {Id}", id);
+        _logger.LogInformation("Deleted Restaurant with id = {Id}", id);
         
         await _restaurantRepository.SaveChangesAsync();
     }

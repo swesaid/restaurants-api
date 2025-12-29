@@ -51,5 +51,12 @@ internal class RestaurantRepository : IRestaurantRepository
         _context.Restaurants.Update(restaurant);
     }
 
+    public async Task<bool> ExistsAsync(int id)
+    {
+        return await _context.Restaurants.AsNoTracking()
+                                         .AnyAsync(x => x.Id == id);
+    }
+    
     public async Task SaveChangesAsync() => await _context.SaveChangesAsync();
+    
 }

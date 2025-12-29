@@ -1,5 +1,7 @@
+using AutoMapper;
 using MediatR;
 using Microsoft.AspNetCore.Mvc;
+using Restaurants.API.Models;
 using Restaurants.Application.Restaurants.Commands.CreateRestaurant;
 using Restaurants.Application.Restaurants.Commands.DeleteRestaurant;
 using Restaurants.Application.Restaurants.Commands.UpdateRestaurant;
@@ -11,13 +13,16 @@ namespace Restaurants.API.Controllers;
 
 [ApiController]
 [Route("api/restaurants")]
+
 public class RestaurantController : ControllerBase
 {
     private readonly IMediator _mediator;
+    private readonly IMapper _mapper;
 
-    public RestaurantController(IMediator mediator)
+    public RestaurantController(IMediator mediator, IMapper mapper)
     {
         _mediator = mediator;
+        _mapper = mapper;
     }
 
     /// <summary>
@@ -37,69 +42,81 @@ public class RestaurantController : ControllerBase
     /// <summary>
     /// Retrieves a specific restaurant by unique ID.
     /// </summary>
-    /// <param name="id">The ID of the restaurant to retrieve</param>
+    /// <param name="restaurantId">The ID of the restaurant to retrieve</param>
     /// <returns>The requested restaurant details.</returns>
     /// <response code="200">Returns the requested restaurant</response>
     /// <response code="404">If the restaurant with the given ID was not found</response>
      
-    [HttpGet("{id:int}")]
+    [HttpGet("{restaurantId:int}")]
     [ProducesResponseType(typeof(RestaurantDto), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
-    public async Task<ActionResult<RestaurantDto>> GetRestaurantById([FromRoute] int id)
+    public async Task<ActionResult<RestaurantDto>> GetRestaurantById([FromRoute] int restaurantId)
     {
-       var restaurant = await _mediator.Send(new GetRestaurantByIdQuery(id));
+       var restaurant = await _mediator.Send(new GetRestaurantByIdQuery(restaurantId));
        return Ok(restaurant);
     }
 
     /// <summary>
     /// Creates a new restaurant.
     /// </summary>
-    /// <param name="command">The restaurant creation payload.</param>
+    /// <param name="request">The restaurant creation payload.</param>
     /// <returns>The ID of the newly created restaurant.</returns>
     /// <response code="201">Successfully created the restaurant</response>
     /// <response code="400">If the request data is invalid (e.g. missing name, invalid email)</response>
     
-    [ProducesResponseType(typeof(int), StatusCodes.Status201Created)]
-    [ProducesResponseType(typeof(ValidationProblemDetails), StatusCodes.Status400BadRequest)]
     [HttpPost]
-    public async Task<IActionResult> CreateRestaurantAsync([FromBody] CreateRestaurantCommand command)
+    [ProducesResponseType(typeof(RestaurantDto), StatusCodes.Status201Created)]
+    [ProducesResponseType(typeof(ValidationProblemDetails), StatusCodes.Status400BadRequest)]
+    public async Task<IActionResult> CreateRestaurantAsync([FromBody] CreateRestaurantRequest request)
     {
-        int id = await _mediator.Send(command);
-        return CreatedAtAction(nameof(GetRestaurantById), new { id }, command);
+        var command = _mapper.Map<CreateRestaurantCommand>(request);
+        int restaurantId = await _mediator.Send(command);
+        
+        var response = _mapper.Map<RestaurantDto>(command);
+        response.Id = restaurantId;
+        
+        return CreatedAtAction(
+            nameof(GetRestaurantById), 
+            new {restaurantId}, 
+            response
+        );
     }
 
     /// <summary>
     /// Deletes a specific restaurant.
     /// </summary>
-    /// <param name="id">The unique identifier of the restaurant to delete.</param>
+    /// <param name="restaurantId">The unique identifier of the restaurant to delete.</param>
     /// <response code="204">The restaurant was successfully deleted</response>
     /// <response code="404">If the restaurant with the given ID was not found</response>
     
-    [HttpDelete("{id:int}")]
+    [HttpDelete("{restaurantId:int}")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
-    public async Task<IActionResult> DeleteRestaurant([FromRoute] int id)
+    public async Task<IActionResult> DeleteRestaurant([FromRoute] int restaurantId)
     {
-        await _mediator.Send(new DeleteRestaurantCommand(id));
+        await _mediator.Send(new DeleteRestaurantCommand(restaurantId));
         return NoContent();
     }
     
     /// <summary>
     /// Updates an existing restaurant.
     /// </summary>
-    /// <param name="id">The unique identifier of the restaurant to update.</param>
-    /// <param name="command">The updated values for the restaurant.</param>
+    /// <param name="restaurantId">The unique identifier of the restaurant to update.</param>
+    /// <param name="request">The updated values for the restaurant.</param>
     /// <response code="204">The restaurant was successfully updated</response>
     /// <response code="404">If the restaurant with the given ID was not found</response>
     /// <response code="400">If the update data is invalid</response>
 
-    [HttpPatch("{id:int}")]
+    [HttpPatch("{restaurantId:int}")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     [ProducesResponseType(typeof(ValidationProblemDetails), StatusCodes.Status400BadRequest)]
-    public async Task<IActionResult> UpdateRestaurant([FromRoute] int id, [FromBody] UpdateRestaurantCommand command)
+    public async Task<IActionResult> UpdateRestaurant([FromRoute] int restaurantId, 
+                                                      [FromBody]  UpdateRestaurantRequest request)
     {
-        command.Id = id;
+        var command = _mapper.Map<UpdateRestaurantCommand>(request);
+        command.Id = restaurantId;
+        
         await _mediator.Send(command); 
         
         return NoContent();

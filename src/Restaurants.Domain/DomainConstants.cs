@@ -10,4 +10,9 @@ public static class DomainConstants
     #region Address
     public const string PostalCodeRegex = @"^\d{2}-\d{3}$";
     #endregion
+    
+    #region Dish
+    public const int DishNameMinLength = 3;
+    public const int DishNameMaxLength = 100;
+    #endregion
 }

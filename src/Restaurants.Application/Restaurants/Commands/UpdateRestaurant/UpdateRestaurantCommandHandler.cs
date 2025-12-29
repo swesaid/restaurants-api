@@ -50,6 +50,6 @@ public class UpdateRestaurantCommandHandler : IRequestHandler<UpdateRestaurantCo
         
         await _restaurantRepository.SaveChangesAsync();
         
-        _logger.LogInformation("Successfully updated Restaurant with id = {Id}", id);
+        _logger.LogInformation("Updated Restaurant with id = {Id}", id);
     }
 }
