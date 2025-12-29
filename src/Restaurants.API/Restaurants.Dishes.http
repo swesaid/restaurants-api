@@ -1,0 +1,54 @@
+@host = http://localhost
+@port = 5215
+@RestaurantsAPI_HostAddress = {{host}}:{{port}}
+@restaurantId = 3
+
+### Getting all dishes from a specific restaurant
+
+GET {{RestaurantsAPI_HostAddress}}/api/restaurants/{{restaurantId}}/dishes
+
+### Getting a specific dish from a restaurant
+
+GET {{RestaurantsAPI_HostAddress}}/api/restaurants/{{restaurantId}}/dishes/1
+
+### Creating a dish for a specific restaurant valid request
+
+POST {{RestaurantsAPI_HostAddress}}/api/restaurants/{{restaurantId}}/dishes
+Content-Type: application/json
+
+{
+  "name": "Masala Dosa",
+  "description": "Crispy fermented rice crepe filled with spiced potato masala, served with chutneys.",
+  "price": 9.75,
+  "kiloCalories": 520
+}
+
+### Creating a dish for a specific restaurant valid request
+
+POST {{RestaurantsAPI_HostAddress}}/api/restaurants/5/dishes
+Content-Type: application/json
+
+{
+  "name": "Margherita Pizza",
+  "description": "Stone-baked pizza with tomato sauce, fresh mozzarella, basil, and extra virgin olive oil.",
+  "price": 13.20,
+  "kiloCalories": 900
+}
+
+### Creating a dish for a specific restaurant invalid request (Name, Price, KiloCalories)
+
+# If description will not be supplied there will be a validation error
+
+POST {{RestaurantsAPI_HostAddress}}/api/restaurants/{{restaurantId}}/dishes
+Content-Type: application/json
+
+{
+  "name": "X",
+  "price": -5.00,
+  "kiloCalories": -100
+}
+
+
+
+
+

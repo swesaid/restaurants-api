@@ -6,7 +6,7 @@ using Restaurants.Domain.Entities;
 
 namespace Restaurants.Application.MappingProfiles;
 
-internal class RestaurantProfile : Profile
+public class RestaurantProfile : Profile
 {
     public RestaurantProfile()
     {

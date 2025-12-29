@@ -8,7 +8,7 @@ public static class ServiceCollectionExtensions
 {
     public static void AddApplication(this IServiceCollection services)
     {
-        var applicationAssembly = typeof(AssemblyReference).Assembly;
+        var applicationAssembly = typeof(ApplicationAssemblyReference).Assembly;
         
         ArgumentNullException.ThrowIfNull(services);
         
@@ -18,7 +18,6 @@ public static class ServiceCollectionExtensions
             cfg.AddOpenBehavior(typeof(LoggingBehavior<,>));
         });
         
-        services.AddAutoMapper(applicationAssembly);
         services.AddValidatorsFromAssembly(applicationAssembly);
     }
 }

@@ -11,7 +11,7 @@ GET {{RestaurantsAPI_HostAddress}}/api/restaurants
 
 GET {{RestaurantsAPI_HostAddress}}/api/restaurants/2
 
-### Valid request
+### Creting restraurant valid request
 
 POST {{RestaurantsAPI_HostAddress}}/api/restaurants
 Content-Type: application/json
@@ -31,7 +31,7 @@ Content-Type: application/json
   }
 }
 
-### Valid request
+### Creating restaurant valid request
 
 POST {{RestaurantsAPI_HostAddress}}/api/restaurants
 Content-Type: application/json
@@ -50,7 +50,7 @@ Content-Type: application/json
   }
 }
 
-### Valid request
+### Creating restaurant valid request
 
 POST {{RestaurantsAPI_HostAddress}}/api/restaurants
 Content-Type: application/json
@@ -70,9 +70,7 @@ Content-Type: application/json
   }
 }
 
-
-
-### Invalid request with invalid category
+### Creating restaurant invalid request with invalid category
 
 POST {{RestaurantsAPI_HostAddress}}/api/restaurants
 Content-Type: application/json
@@ -91,7 +89,7 @@ Content-Type: application/json
   }
 }
 
-### Invalid request with 'Name', 'ContactEmail' fields broken
+### Creating restaurant invalid request with 'Name', 'ContactEmail' fields broken
 
 POST {{RestaurantsAPI_HostAddress}}/api/restaurants
 Content-Type: application/json

@@ -11,8 +11,14 @@ public class CreateRestaurantCommandValidator : AbstractValidator<CreateRestaura
         "Italian",
         "Mexican",
         "Japanese",
-        "American",
-        "Indian"
+        "Thai",
+        "Vietnamese",
+        "Chinese",
+        "Indian",
+        "French",
+        "Turkish",
+        "Slavic",
+        "Casual"
     );
     
     public CreateRestaurantCommandValidator()

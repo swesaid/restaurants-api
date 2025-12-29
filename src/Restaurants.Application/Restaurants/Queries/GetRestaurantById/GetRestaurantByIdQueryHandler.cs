@@ -35,7 +35,7 @@ public class GetRestaurantByIdQueryHandler : IRequestHandler<GetRestaurantByIdQu
             throw new RestaurantNotFoundException(id);
         }
         
-        _logger.LogInformation("Successfully retrieved Restaurant with id = {Id}", id);
+        _logger.LogInformation("Retrieved Restaurant with id = {Id}", id);
 
         return _mapper.Map<RestaurantDto>(restaurant);
     }

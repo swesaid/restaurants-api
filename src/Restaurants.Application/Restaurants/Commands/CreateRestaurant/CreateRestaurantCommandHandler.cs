@@ -42,7 +42,7 @@ public class CreateRestaurantCommandHandler : IRequestHandler<CreateRestaurantCo
         await _restaurantRepository.AddAsync(restaurant);
         await _restaurantRepository.SaveChangesAsync();
         
-        _logger.LogInformation("Successfully created Restaurant with id = {Id}", restaurant.Id);
+        _logger.LogInformation("Created Restaurant with id = {Id}", restaurant.Id);
         
         return restaurant.Id;
     }

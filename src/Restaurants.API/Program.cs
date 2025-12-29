@@ -1,5 +1,6 @@
 using Microsoft.OpenApi;
 using Restaurants.API.Middlewares;
+using Restaurants.Application;
 using Restaurants.Application.Extensions;
 using Restaurants.Infrastructure.DataSeeders;
 using Restaurants.Infrastructure.Extensions;
@@ -17,6 +18,7 @@ builder.Host.UseSerilog((context, configuration) =>
 );
 
 var apiAssembly = typeof(Program).Assembly;
+var applicationAssembly = typeof(ApplicationAssemblyReference).Assembly;
 
 builder.Services.AddSwaggerGen(options =>
 {
@@ -35,6 +37,8 @@ builder.Services.AddSwaggerGen(options =>
         options.IncludeXmlComments(xmlPath);
     }
 });
+
+builder.Services.AddAutoMapper(apiAssembly, applicationAssembly);
 
 var app = builder.Build();
 

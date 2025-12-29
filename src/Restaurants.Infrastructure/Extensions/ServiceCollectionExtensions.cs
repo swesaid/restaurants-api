@@ -19,6 +19,7 @@ public static class ServiceCollectionExtensions
         services.AddDbContext<RestaurantDbContext>(options => options.UseSqlServer(connectionString));
         
         services.AddScoped<IRestaurantRepository, RestaurantRepository>();
+        services.AddScoped<IDishRepository, DishRepository>();
         services.AddScoped<IDataSeeder, RestaurantDataSeeder>();
     }
 }

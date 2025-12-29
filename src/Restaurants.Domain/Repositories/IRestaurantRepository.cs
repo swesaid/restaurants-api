@@ -9,5 +9,6 @@ public interface IRestaurantRepository
     Task AddAsync(Restaurant restaurant);
     Task<bool> DeleteAsync(int id);
     void Update(Restaurant restaurant); 
+    Task<bool> ExistsAsync(int id);
     Task SaveChangesAsync();
 }
