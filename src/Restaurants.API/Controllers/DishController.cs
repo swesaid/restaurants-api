@@ -26,6 +26,12 @@ public class DishController : ControllerBase
         _mapper = mapper;
     }
 
+    /// <summary>
+    /// Retrieves all dishes for a specific restaurant.
+    /// </summary>
+    /// <param name="restaurantId">The unique identifier of the restaurant.</param>
+    /// <returns>A list of dishes belonging to the restaurant.</returns>
+    
     [HttpGet]
     [ProducesResponseType(typeof(IEnumerable<DishDto>), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
@@ -35,6 +41,13 @@ public class DishController : ControllerBase
         var dishes = await _mediator.Send(new GetAllDishesOfRestaurantQuery(restaurantId));
         return Ok(dishes);
     }
+    
+    /// <summary>
+    /// Retrieves a specific dish by unique id and restaurant id.
+    /// </summary>
+    /// <param name="restaurantId">The unique identifier of the restaurant.</param>
+    /// <param name="dishId">The unique identifier of the dish.</param>
+    /// <returns>The detailed information of the dish.</returns>
 
     [HttpGet("{dishId:int}")]
     [ProducesResponseType(typeof(DishDto), StatusCodes.Status200OK)]
@@ -45,6 +58,13 @@ public class DishController : ControllerBase
         var dish = await _mediator.Send(new GetDishOfRestaurantByIdQuery(restaurantId, dishId));
         return Ok(dish);
     }
+    
+    /// <summary>
+    /// Creates a new dish for a specific restaurant.
+    /// </summary>
+    /// <param name="restaurantId">The unique identifier of the restaurant.</param>
+    /// <param name="request">The dish creation payload.</param>
+    /// <returns>The newly created dish.</returns>
 
     [HttpPost]
     [ProducesResponseType(typeof(DishDto), StatusCodes.Status201Created)]
@@ -68,6 +88,12 @@ public class DishController : ControllerBase
             response
         );
     }
+    
+    /// <summary>
+    /// Deletes a specific dish from a restaurant.
+    /// </summary>
+    /// <param name="restaurantId">The unique identifier of the restaurant.</param>
+    /// <param name="dishId">The unique identifier of the dish to delete.</param>
 
     [HttpDelete("{dishId:int}")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
@@ -79,6 +105,12 @@ public class DishController : ControllerBase
         return NoContent();
     }
     
+    /// <summary>
+    /// Deletes all dishes for a specific restaurant.
+    /// </summary>
+    /// <param name="restaurantId">The unique identifier of the restaurant.</param>
+    /// <remarks>This operation cannot be undone.</remarks>
+    
     [HttpDelete]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
@@ -88,6 +120,13 @@ public class DishController : ControllerBase
         await _mediator.Send(new DeleteAllDishesOfRestaurantCommand(restaurantId));
         return NoContent();
     } 
+    
+    /// <summary>
+    /// Updates an existing dish in a restaurant.
+    /// </summary>
+    /// <param name="restaurantId">The unique identifier of the restaurant.</param>
+    /// <param name="dishId">The unique identifier of the dish to update.</param>
+    /// <param name="request">The dish update payload.</param>
     
     [HttpPut("{dishId:int}")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
