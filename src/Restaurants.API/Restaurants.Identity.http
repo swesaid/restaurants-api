@@ -1,0 +1,33 @@
+@host = http://localhost
+@port = 5215
+@RestaurantsAPI_HostAddress = {{host}}:{{port}}
+
+### Register user
+
+POST {{RestaurantsAPI_HostAddress}}/register
+Content-Type: application/json
+
+{
+  "email": "testuser@test.com",
+  "password": "Password1!"
+}
+
+### Register user with invalid password
+
+POST {{RestaurantsAPI_HostAddress}}/register
+Content-Type: application/json
+
+{
+  "email": "testuser2@test.com",
+  "password": "Password"
+}
+
+### Log in user
+
+POST {{RestaurantsAPI_HostAddress}}/login
+Content-Type: application/json
+
+{
+  "email": "testuser@test.com",
+  "password": "Password1!"
+}
