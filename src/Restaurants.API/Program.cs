@@ -2,6 +2,7 @@ using Microsoft.OpenApi;
 using Restaurants.API.Middlewares;
 using Restaurants.Application;
 using Restaurants.Application.Extensions;
+using Restaurants.Domain.Entities;
 using Restaurants.Infrastructure.DataSeeders;
 using Restaurants.Infrastructure.Extensions;
 using Serilog;
@@ -52,6 +53,8 @@ var dataSeeder = scope.ServiceProvider.GetRequiredService<IDataSeeder>();
 await dataSeeder.SeedAsync();
 
 app.UseHttpsRedirection();
+
+app.MapIdentityApi<User>();
 
 app.UseAuthorization();
 
