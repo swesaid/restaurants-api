@@ -4,7 +4,7 @@
 
 ### Register user
 
-POST {{RestaurantsAPI_HostAddress}}/register
+POST {{RestaurantsAPI_HostAddress}}/api/identity/register
 Content-Type: application/json
 
 {
@@ -14,7 +14,7 @@ Content-Type: application/json
 
 ### Register user with invalid password
 
-POST {{RestaurantsAPI_HostAddress}}/register
+POST {{RestaurantsAPI_HostAddress}}/api/identity/register
 Content-Type: application/json
 
 {
@@ -24,7 +24,7 @@ Content-Type: application/json
 
 ### Log in user
 
-POST {{RestaurantsAPI_HostAddress}}/login
+POST {{RestaurantsAPI_HostAddress}}/api/identity/login
 Content-Type: application/json
 
 {
