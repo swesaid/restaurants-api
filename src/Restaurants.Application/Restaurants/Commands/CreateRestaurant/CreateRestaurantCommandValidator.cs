@@ -1,6 +1,7 @@
 using System.Collections.Immutable;
 using FluentValidation;
 using Restaurants.Domain;
+using Restaurants.Domain.Constants;
 
 namespace Restaurants.Application.Restaurants.Commands.CreateRestaurant;
 

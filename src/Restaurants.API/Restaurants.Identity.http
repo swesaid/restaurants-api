@@ -2,6 +2,7 @@
 @port = 5215
 @RestaurantsAPI_HostAddress = {{host}}:{{port}}
 
+
 ### Register user
 
 POST {{RestaurantsAPI_HostAddress}}/api/identity/register

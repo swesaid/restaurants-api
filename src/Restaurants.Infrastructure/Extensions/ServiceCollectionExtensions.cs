@@ -20,10 +20,12 @@ public static class ServiceCollectionExtensions
         services.AddDbContext<RestaurantDbContext>(options => options.UseSqlServer(connectionString));
 
         services.AddIdentityApiEndpoints<User>()
-            .AddEntityFrameworkStores<RestaurantDbContext>();
+                .AddEntityFrameworkStores<RestaurantDbContext>();
         
         services.AddScoped<IRestaurantRepository, RestaurantRepository>();
         services.AddScoped<IDishRepository, DishRepository>();
+        services.AddScoped<IUserRepository, UserRepository>();
+        
         services.AddScoped<IDataSeeder, RestaurantDataSeeder>();
     }
 }

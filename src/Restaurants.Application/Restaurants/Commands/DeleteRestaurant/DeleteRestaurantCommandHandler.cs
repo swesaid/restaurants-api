@@ -19,18 +19,17 @@ public class DeleteRestaurantCommandHandler : IRequestHandler<DeleteRestaurantCo
 
     public async Task Handle(DeleteRestaurantCommand request, CancellationToken cancellationToken)
     {
-        int id = request.Id;
-        
-        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(id);
+        ArgumentNullException.ThrowIfNull(request);
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(request.Id);
 
-        bool isDeleted = await _restaurantRepository.DeleteAsync(id);
+        bool isDeleted = await _restaurantRepository.DeleteAsync(request.Id);
 
         if (!isDeleted)
         {
-            throw new RestaurantNotFoundException(id);
+            throw new RestaurantNotFoundException(request.Id);
         }
         
-        _logger.LogInformation("Deleted Restaurant with id = {Id}", id);
+        _logger.LogInformation("Deleted Restaurant with id = {Id}", request.Id);
         
         await _restaurantRepository.SaveChangesAsync();
     }

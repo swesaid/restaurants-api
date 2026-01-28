@@ -1,4 +1,4 @@
-namespace Restaurants.Domain;
+namespace Restaurants.Domain.Constants;
 
 public static class DomainConstants
 {
