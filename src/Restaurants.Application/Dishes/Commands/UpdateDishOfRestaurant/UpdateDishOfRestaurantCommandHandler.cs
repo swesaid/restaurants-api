@@ -31,7 +31,7 @@ public class UpdateDishOfRestaurantCommandHandler : IRequestHandler<UpdateDishOf
 
     public async Task Handle(UpdateDishOfRestaurantCommand request, CancellationToken cancellationToken)
     {
-        ArgumentNullException.ThrowIfNull(request, nameof(request));
+        ArgumentNullException.ThrowIfNull(request);
 
         var validationResult = await _validator.ValidateAsync(request, cancellationToken);
 

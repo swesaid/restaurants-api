@@ -1,6 +1,8 @@
 using System.Reflection;
 using Microsoft.OpenApi;
+using Restaurants.API.Contexts;
 using Restaurants.Application;
+using Restaurants.Application.Users;
 
 namespace Restaurants.API.Extensions;
 
@@ -20,6 +22,12 @@ internal static class ServiceCollectionExtensions
         ConfigureSwagger(services, apiAssembly);
         
         services.AddAutoMapper(apiAssembly, applicationAssembly);
+        
+        services.AddAuthentication();
+        
+        services.AddHttpContextAccessor();
+        services.AddScoped<IUserContext, UserContext>();
+
     }
 
     private static void ConfigureSwagger(IServiceCollection services, Assembly apiAssembly)

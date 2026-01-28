@@ -2,7 +2,7 @@ using FluentValidation.Results;
 
 namespace Restaurants.Domain.Exceptions;
 
-public class ValidationException : Exception
+public sealed class ValidationException : Exception
 {
     public IDictionary<string, string[]> Errors { get; }
     private const string DefaultMessage = "One or more validation failures have occurred.";

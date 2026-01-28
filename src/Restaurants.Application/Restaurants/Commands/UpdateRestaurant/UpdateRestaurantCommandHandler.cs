@@ -27,8 +27,8 @@ public class UpdateRestaurantCommandHandler : IRequestHandler<UpdateRestaurantCo
     }
     
     public async Task Handle(UpdateRestaurantCommand request, CancellationToken cancellationToken)
-    {
-        int id = request.Id;
+    {  
+        ArgumentNullException.ThrowIfNull(request);
         
         var validationResult = await _updateRestaurantCommandValidator.ValidateAsync(request, cancellationToken);
 
@@ -37,11 +37,11 @@ public class UpdateRestaurantCommandHandler : IRequestHandler<UpdateRestaurantCo
             throw new ValidationException(validationResult.Errors);
         }
         
-        var restaurant = await _restaurantRepository.GetByIdAsync(id);
+        var restaurant = await _restaurantRepository.GetByIdAsync(request.Id);
 
         if (restaurant is null)
         {
-            throw new RestaurantNotFoundException(id);
+            throw new RestaurantNotFoundException(request.Id);
         }
         
         _mapper.Map(request, restaurant);
@@ -50,6 +50,6 @@ public class UpdateRestaurantCommandHandler : IRequestHandler<UpdateRestaurantCo
         
         await _restaurantRepository.SaveChangesAsync();
         
-        _logger.LogInformation("Updated Restaurant with id = {Id}", id);
+        _logger.LogInformation("Updated Restaurant with id = {Id}", request.Id);
     }
 }

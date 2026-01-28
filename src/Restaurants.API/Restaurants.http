@@ -2,10 +2,12 @@
 @port = 5215
 @RestaurantsAPI_HostAddress = {{host}}:{{port}}
 
+@accessToken = CfDJ8AFX9iX7EBRFi8G1lMuLP3N05YKXUxhr3nwJWsZIwHREv-4sHl1qSLuaE0wa9PiuyQhrKArb2fwkWOlt_xG8H9mdajRz8zX5roWEmBzugLBGC2hcKefoeZFXEqDpXjZ9C6pl4QAsolQt7fDfFyLXkriQPoC4dRDEaz-4aYmV0L3Yj3vIBsDmIcAnaTP3s8-cLNiVqC2-JQnunyW79sqiosmnvojXECvJudxla0V5Ik12U0JMxQ-aVnCvxA7xaK8ATJRJWabJHscJ-pX7fPFte3S1DNVGeidgnOuJbBfPKmoOMrsfVTYIOPf9elvX1PPObQrawDYddcqGiwr3RVZclAw8RCbIXLxnLlOV3Mu9yVjVVrds3XyidJQm2hh4NtmqAh_25pOoDgtc0PZi5PIlFmO37oJi-3c9j66yhRXv1cBEod51q-8coUyj-NkUQI_tYtC-w1zD6xipWjRNCluH90Iv1bLGb9NJPTsEHRprh2I22POHY_DpUJmNrmbwdDtCaSNc9gcNZ5s1nmILALujEyfEUY_Ol33qSI6jpQS9nxgQRuu6d1K119n2IULCxOaW6Vf2yTBUo2rjBnWQIw-vo3RR-3JDb2eAfBcK2f7Ow6FSDDvObEZy7UnctxOrgUQ-INwI6FndFjzGfAedqdg5iFo
 
 ### Getting All restaurants
 
 GET {{RestaurantsAPI_HostAddress}}/api/restaurants
+Authorization: Bearer {{accessToken}}
 
 ### Getting restaurant by ID
 

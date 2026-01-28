@@ -13,14 +13,17 @@ builder.Services.AddInfrastructure(builder.Configuration);
 
 var app = builder.Build();
 
+app.UseAuthentication();
+
 app.RegisterPlumbingMiddlewares();
 
 await app.SeedDatabaseAsync();
 
-app.MapGroup("api/identity")
-   .MapIdentityApi<User>();
-
 app.UseAuthorization();
+
+app.MapGroup("api/identity")
+   .WithTags("Identity")
+   .MapIdentityApi<User>();
 
 app.MapControllers();
 

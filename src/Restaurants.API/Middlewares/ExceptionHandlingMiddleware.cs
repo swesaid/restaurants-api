@@ -35,6 +35,7 @@ internal class ExceptionHandlingMiddleware
             EntityNotFoundException => (StatusCodes.Status404NotFound, "Not Found"),
             ValidationException => (StatusCodes.Status400BadRequest, "Validation Failed"),
             ArgumentException => (StatusCodes.Status400BadRequest, "Invalid Input"),
+            IdentityValidationException => (StatusCodes.Status400BadRequest, "Identity Validation Failed"),
             _ => (StatusCodes.Status500InternalServerError, "Internal Server Error"),
         };
 
@@ -57,11 +58,21 @@ internal class ExceptionHandlingMiddleware
             Detail = statusCode == StatusCodes.Status500InternalServerError ? "An internal server error occurred." : exception.Message,
         };
 
-        if (exception is ValidationException validationException)
-        {
-            problemDetails.Extensions.Add("errors", validationException.Errors);
-        }
+        AddErrors(exception, problemDetails);
         
         await JsonSerializer.SerializeAsync(context.Response.Body, problemDetails);
+    }
+
+    private static void AddErrors(Exception exception, ProblemDetails problemDetails)
+    {
+        switch (exception)
+        {
+            case ValidationException validationException:
+                problemDetails.Extensions["errors"] =  validationException.Errors;
+                break;
+            case IdentityValidationException identityValidationException:
+                problemDetails.Extensions["errors"] =  identityValidationException.Errors;
+                break;
+        }
     }
 }
