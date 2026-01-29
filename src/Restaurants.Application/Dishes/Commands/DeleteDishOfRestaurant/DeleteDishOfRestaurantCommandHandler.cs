@@ -23,7 +23,7 @@ public class DeleteDishOfRestaurantCommandHandler : IRequestHandler<DeleteDishOf
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(request.RestaurantId);
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(request.DishId);
         
-        var isDishDeleted = await _dishRepository.DeleteByIdsAsync(request.RestaurantId, request.DishId);
+        var isDishDeleted = await _dishRepository.DeleteAsync(request.RestaurantId, request.DishId);
 
         if (!isDishDeleted)
         {

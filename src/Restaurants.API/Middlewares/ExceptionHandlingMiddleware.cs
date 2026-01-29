@@ -1,6 +1,7 @@
 using System.Text.Json;
 using Microsoft.AspNetCore.Mvc;
 using Restaurants.Domain.Exceptions;
+using Restaurants.Domain.Exceptions.Security;
 
 namespace Restaurants.API.Middlewares;
 
@@ -22,6 +23,13 @@ internal class ExceptionHandlingMiddleware
         {
             await _next(context);
         }
+        catch (OperationCanceledException ex)
+        {
+            _logger.LogInformation(ex, "Request was cancelled by the user: {Message}", ex.Message);
+
+            context.Response.StatusCode = 499; 
+        }
+        
         catch (Exception ex)
         {
             await HandleExceptionAsync(context, ex);
@@ -34,6 +42,7 @@ internal class ExceptionHandlingMiddleware
         {
             EntityNotFoundException => (StatusCodes.Status404NotFound, "Not Found"),
             ValidationException => (StatusCodes.Status400BadRequest, "Validation Failed"),
+            UnauthenticatedException => (StatusCodes.Status401Unauthorized, "Authentication Required"),
             ArgumentException => (StatusCodes.Status400BadRequest, "Invalid Input"),
             IdentityValidationException => (StatusCodes.Status400BadRequest, "Identity Validation Failed"),
             _ => (StatusCodes.Status500InternalServerError, "Internal Server Error"),

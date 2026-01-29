@@ -14,32 +14,33 @@ internal class DishRepository : IDishRepository
         _context = context;
     }
 
-    public async Task<Dish?> GetByIdsAsync(int restaurantId, int dishId)
+    public async Task<Dish?> GetAsync(int restaurantId, int dishId, CancellationToken cancellationToken = default)
     {
         return await _context.Dishes.AsNoTracking()
                                     .FirstOrDefaultAsync(d => d.RestaurantId == restaurantId &&
-                                                                   d.Id == dishId);
+                                                                   d.Id == dishId, 
+                                                                   cancellationToken);
     }
 
-    public async Task AddAsync(Dish dish)
+    public async Task AddAsync(Dish dish, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(dish);
         
-        await _context.Dishes.AddAsync(dish);
+        await _context.Dishes.AddAsync(dish, cancellationToken);
     }
 
-    public async Task<bool> DeleteByIdsAsync(int restaurantId, int dishId)
+    public async Task<bool> DeleteAsync(int restaurantId, int dishId, CancellationToken cancellationToken = default)
     {
         int numberOfDeletedRows = await _context.Dishes.Where(d => d.RestaurantId == restaurantId && d.Id == dishId)
-                                                       .ExecuteDeleteAsync();
+                                                       .ExecuteDeleteAsync(cancellationToken);
 
         return numberOfDeletedRows != 0;
     }
 
-    public async Task<int> DeleteAllByIdAsync(int restaurantId)
+    public async Task<int> DeleteAllForRestaurantAsync(int restaurantId, CancellationToken cancellationToken = default)
     {
         return await _context.Dishes.Where(d => d.RestaurantId == restaurantId)
-                                    .ExecuteDeleteAsync();
+                                    .ExecuteDeleteAsync(cancellationToken);
     }
 
     public void Update(Dish dish)
@@ -49,5 +50,6 @@ internal class DishRepository : IDishRepository
         _context.Dishes.Update(dish);
     }
 
-    public async Task SaveChangesAsync() => await _context.SaveChangesAsync();
+    public async Task SaveChangesAsync(CancellationToken cancellationToken = default) 
+        => await _context.SaveChangesAsync(cancellationToken);
 }

@@ -30,15 +30,17 @@ public class DishController : ControllerBase
     /// Retrieves all dishes for a specific restaurant.
     /// </summary>
     /// <param name="restaurantId">The unique identifier of the restaurant.</param>
+    /// <param name="cancellationToken">Token to observe while waiting for the request to complete.</param>
     /// <returns>A list of dishes belonging to the restaurant.</returns>
     
     [HttpGet]
     [ProducesResponseType(typeof(IEnumerable<DishDto>), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     
-    public async Task<ActionResult<IEnumerable<DishDto>>> GetAllDishesOfRestaurant([FromRoute] int restaurantId)
+    public async Task<ActionResult<IEnumerable<DishDto>>> GetAllDishesOfRestaurant([FromRoute] int restaurantId, 
+                                                                                               CancellationToken cancellationToken)
     {
-        var dishes = await _mediator.Send(new GetAllDishesOfRestaurantQuery(restaurantId));
+        var dishes = await _mediator.Send(new GetAllDishesOfRestaurantQuery(restaurantId), cancellationToken);
         return Ok(dishes);
     }
     
@@ -47,15 +49,18 @@ public class DishController : ControllerBase
     /// </summary>
     /// <param name="restaurantId">The unique identifier of the restaurant.</param>
     /// <param name="dishId">The unique identifier of the dish.</param>
+    /// <param name="cancellationToken">Token to observe while waiting for the request to complete.</param>
     /// <returns>The detailed information of the dish.</returns>
 
     [HttpGet("{dishId:int}")]
     [ProducesResponseType(typeof(DishDto), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     
-    public async Task<ActionResult<DishDto>> GetDishOfRestaurant([FromRoute] int restaurantId, [FromRoute] int dishId)
+    public async Task<ActionResult<DishDto>> GetDishOfRestaurant([FromRoute] int restaurantId, 
+                                                                 [FromRoute] int dishId, 
+                                                                             CancellationToken cancellationToken)
     {
-        var dish = await _mediator.Send(new GetDishOfRestaurantByIdQuery(restaurantId, dishId));
+        var dish = await _mediator.Send(new GetDishOfRestaurantByIdQuery(restaurantId, dishId), cancellationToken);
         return Ok(dish);
     }
     
@@ -64,6 +69,7 @@ public class DishController : ControllerBase
     /// </summary>
     /// <param name="restaurantId">The unique identifier of the restaurant.</param>
     /// <param name="request">The dish creation payload.</param>
+    /// <param name="cancellationToken">Token to observe while waiting for the request to complete.</param>
     /// <returns>The newly created dish.</returns>
 
     [HttpPost]
@@ -72,12 +78,13 @@ public class DishController : ControllerBase
     [ProducesResponseType(StatusCodes.Status404NotFound)]
 
     public async Task<ActionResult> CreateDishForRestaurant([FromRoute] int restaurantId, 
-                                                            [FromBody]  CreateDishRequest request)
+                                                            [FromBody]  CreateDishRequest request,
+                                                                        CancellationToken cancellationToken)
     {
         var command = _mapper.Map<CreateDishForRestaurantCommand>(request);
         command.RestaurantId = restaurantId;
         
-        int createdDishId = await _mediator.Send(command);
+        int createdDishId = await _mediator.Send(command, cancellationToken);
         
         var response = _mapper.Map<DishDto>(command);
         response.Id = createdDishId;
@@ -94,14 +101,17 @@ public class DishController : ControllerBase
     /// </summary>
     /// <param name="restaurantId">The unique identifier of the restaurant.</param>
     /// <param name="dishId">The unique identifier of the dish to delete.</param>
+    /// <param name="cancellationToken">Token to observe while waiting for the request to complete.</param>
 
     [HttpDelete("{dishId:int}")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
 
-    public async Task<ActionResult> DeleteDishOfRestaurant([FromRoute] int restaurantId, [FromRoute] int dishId)
+    public async Task<ActionResult> DeleteDishOfRestaurant([FromRoute] int restaurantId, 
+                                                           [FromRoute] int dishId, 
+                                                                       CancellationToken cancellationToken)
     {
-        await _mediator.Send(new DeleteDishOfRestaurantCommand(restaurantId, dishId));
+        await _mediator.Send(new DeleteDishOfRestaurantCommand(restaurantId, dishId), cancellationToken);
         return NoContent();
     }
     
@@ -109,15 +119,16 @@ public class DishController : ControllerBase
     /// Deletes all dishes for a specific restaurant.
     /// </summary>
     /// <param name="restaurantId">The unique identifier of the restaurant.</param>
+    /// <param name="cancellationToken">Token to observe while waiting for the request to complete.</param>
     /// <remarks>This operation cannot be undone.</remarks>
     
     [HttpDelete]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     
-    public async Task<ActionResult> DeleteAllDishesOfRestaurant([FromRoute] int restaurantId)
+    public async Task<ActionResult> DeleteAllDishesOfRestaurant([FromRoute] int restaurantId, CancellationToken cancellationToken)
     {
-        await _mediator.Send(new DeleteAllDishesOfRestaurantCommand(restaurantId));
+        await _mediator.Send(new DeleteAllDishesOfRestaurantCommand(restaurantId), cancellationToken);
         return NoContent();
     } 
     
@@ -127,6 +138,7 @@ public class DishController : ControllerBase
     /// <param name="restaurantId">The unique identifier of the restaurant.</param>
     /// <param name="dishId">The unique identifier of the dish to update.</param>
     /// <param name="request">The dish update payload.</param>
+    /// <param name="cancellationToken">Token to observe while waiting for the request to complete.</param>
     
     [HttpPut("{dishId:int}")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
@@ -135,13 +147,14 @@ public class DishController : ControllerBase
     
     public async Task<ActionResult> UpdateDishOfRestaurant([FromRoute] int restaurantId,
                                                            [FromRoute] int dishId,
-                                                           [FromBody]  UpdateDishRequest request)
+                                                           [FromBody]  UpdateDishRequest request, 
+                                                                       CancellationToken cancellationToken)
     {
         var command = _mapper.Map<UpdateDishOfRestaurantCommand>(request);
         command.Id = dishId;
         command.RestaurantId = restaurantId;
 
-        await _mediator.Send(command);
+        await _mediator.Send(command, cancellationToken);
         
         return NoContent();
 

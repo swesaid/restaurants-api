@@ -21,15 +21,27 @@ public class IdentityController : ControllerBase
         _mapper = mapper;
     }
 
+    /// <summary>
+    /// Updates the details of the currently authenticated user.
+    /// </summary>
+    /// <param name="request">The payload containing the updated user details.</param>
+    /// <param name="cancellationToken">Token to observe while waiting for the request to complete.</param>
+    /// <returns>No content if the update is successful.</returns>
+    /// <response code="204">User details were updated successfully.</response>
+    /// <response code="400">The request payload is invalid.</response>
+    /// <response code="401">The user is not authenticated.</response>
+    
     [HttpPatch("me")]
     [Authorize]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType(typeof(ValidationProblemDetails), StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
     
-    public async Task<IActionResult> UpdateMyDetails(UpdateCurrentUserRequest request)
+    public async Task<IActionResult> UpdateMyDetails(UpdateCurrentUserRequest request, CancellationToken cancellationToken)
     {
         var command = _mapper.Map<UpdateCurrentUserCommand>(request);
         
-        await _mediator.Send(command);
+        await _mediator.Send(command, cancellationToken);
         return NoContent();
     }
 }

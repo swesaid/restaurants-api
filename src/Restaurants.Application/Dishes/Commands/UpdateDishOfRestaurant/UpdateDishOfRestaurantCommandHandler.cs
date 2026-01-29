@@ -45,7 +45,7 @@ public class UpdateDishOfRestaurantCommandHandler : IRequestHandler<UpdateDishOf
             throw new RestaurantNotFoundException(request.RestaurantId);
         }
 
-        var dish = await _dishRepository.GetByIdsAsync(request.RestaurantId, request.Id);
+        var dish = await _dishRepository.GetAsync(request.RestaurantId, request.Id);
 
         if (dish is null)
         {

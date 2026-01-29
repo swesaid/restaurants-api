@@ -4,10 +4,10 @@ namespace Restaurants.Domain.Repositories;
 
 public interface IDishRepository
 {
-    Task<Dish?> GetByIdsAsync(int restaurantId, int dishId);
-    Task AddAsync(Dish dish);
-    Task<bool> DeleteByIdsAsync(int restaurantId, int dishId);
-    Task<int> DeleteAllByIdAsync(int restaurantId);
+    Task<Dish?> GetAsync(int restaurantId, int dishId, CancellationToken cancellationToken = default);
+    Task AddAsync(Dish dish, CancellationToken cancellationToken = default);
+    Task<bool> DeleteAsync(int restaurantId, int dishId, CancellationToken cancellationToken = default);
+    Task<int> DeleteAllForRestaurantAsync(int restaurantId, CancellationToken cancellationToken = default);
     void Update(Dish dish);
-    Task SaveChangesAsync();
+    Task SaveChangesAsync(CancellationToken cancellationToken = default);
 }
