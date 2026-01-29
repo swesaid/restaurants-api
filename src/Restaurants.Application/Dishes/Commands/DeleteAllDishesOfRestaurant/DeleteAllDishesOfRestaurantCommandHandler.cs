@@ -30,7 +30,7 @@ public class DeleteAllDishesOfRestaurantCommandHandler : IRequestHandler<DeleteA
             throw new RestaurantNotFoundException(request.RestaurantId);
         }
         
-        int deletedRows = await _dishRepository.DeleteAllByIdAsync(request.RestaurantId);
+        int deletedRows = await _dishRepository.DeleteAllForRestaurantAsync(request.RestaurantId);
         
         _logger.LogInformation("Deleted {DeletedRows} dishes for restaurant {RestaurantId}", 
                                 deletedRows, 

@@ -28,14 +28,15 @@ public class RestaurantController : ControllerBase
     /// <summary>
     /// Retrieves all restaurants.
     /// </summary>
+    /// <param name="cancellationToken">Token to observe while waiting for the request to complete.</param>`
     /// <returns>A list of restaurants.</returns>
     /// <response code="200">Returns the list of all restaurants</response>
     
     [HttpGet]
     [ProducesResponseType(typeof(IEnumerable<RestaurantDto>), StatusCodes.Status200OK)]
-    public async Task<ActionResult<IEnumerable<RestaurantDto>>> GetAllRestaurants()
+    public async Task<ActionResult<IEnumerable<RestaurantDto>>> GetAllRestaurants(CancellationToken cancellationToken)
     {
-        var restaurants = await _mediator.Send(new GetAllRestaurantsQuery());
+        var restaurants = await _mediator.Send(new GetAllRestaurantsQuery(), cancellationToken);
         return Ok(restaurants);
     }
     
@@ -43,6 +44,7 @@ public class RestaurantController : ControllerBase
     /// Retrieves a specific restaurant by unique ID.
     /// </summary>
     /// <param name="restaurantId">The ID of the restaurant to retrieve</param>
+    /// <param name="cancellationToken">Token to observe while waiting for the request to complete.</param>
     /// <returns>The requested restaurant details.</returns>
     /// <response code="200">Returns the requested restaurant</response>
     /// <response code="404">If the restaurant with the given ID was not found</response>
@@ -50,9 +52,9 @@ public class RestaurantController : ControllerBase
     [HttpGet("{restaurantId:int}")]
     [ProducesResponseType(typeof(RestaurantDto), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
-    public async Task<ActionResult<RestaurantDto>> GetRestaurantById([FromRoute] int restaurantId)
+    public async Task<ActionResult<RestaurantDto>> GetRestaurantById([FromRoute] int restaurantId, CancellationToken cancellationToken)
     {
-       var restaurant = await _mediator.Send(new GetRestaurantByIdQuery(restaurantId));
+       var restaurant = await _mediator.Send(new GetRestaurantByIdQuery(restaurantId), cancellationToken);
        return Ok(restaurant);
     }
 
@@ -60,6 +62,7 @@ public class RestaurantController : ControllerBase
     /// Creates a new restaurant.
     /// </summary>
     /// <param name="request">The restaurant creation payload.</param>
+    /// <param name="cancellationToken">Token to observe while waiting for the request to complete.</param>
     /// <returns>The ID of the newly created restaurant.</returns>
     /// <response code="201">Successfully created the restaurant</response>
     /// <response code="400">If the request data is invalid (e.g. missing name, invalid email)</response>
@@ -67,10 +70,11 @@ public class RestaurantController : ControllerBase
     [HttpPost]
     [ProducesResponseType(typeof(RestaurantDto), StatusCodes.Status201Created)]
     [ProducesResponseType(typeof(ValidationProblemDetails), StatusCodes.Status400BadRequest)]
-    public async Task<IActionResult> CreateRestaurantAsync([FromBody] CreateRestaurantRequest request)
+    public async Task<IActionResult> CreateRestaurantAsync([FromBody] CreateRestaurantRequest request, 
+                                                                      CancellationToken cancellationToken)
     {
         var command = _mapper.Map<CreateRestaurantCommand>(request);
-        int restaurantId = await _mediator.Send(command);
+        int restaurantId = await _mediator.Send(command, cancellationToken);
         
         var response = _mapper.Map<RestaurantDto>(command);
         response.Id = restaurantId;
@@ -86,15 +90,16 @@ public class RestaurantController : ControllerBase
     /// Deletes a specific restaurant.
     /// </summary>
     /// <param name="restaurantId">The unique identifier of the restaurant to delete.</param>
+    /// <param name="cancellationToken">Token to observe while waiting for the request to complete.</param>
     /// <response code="204">The restaurant was successfully deleted</response>
     /// <response code="404">If the restaurant with the given ID was not found</response>
     
     [HttpDelete("{restaurantId:int}")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
-    public async Task<IActionResult> DeleteRestaurant([FromRoute] int restaurantId)
+    public async Task<IActionResult> DeleteRestaurant([FromRoute] int restaurantId, CancellationToken cancellationToken)
     {
-        await _mediator.Send(new DeleteRestaurantCommand(restaurantId));
+        await _mediator.Send(new DeleteRestaurantCommand(restaurantId), cancellationToken);
         return NoContent();
     }
     
@@ -103,6 +108,7 @@ public class RestaurantController : ControllerBase
     /// </summary>
     /// <param name="restaurantId">The unique identifier of the restaurant to update.</param>
     /// <param name="request">The updated values for the restaurant.</param>
+    /// <param name="cancellationToken">Token to observe while waiting for the request to complete.</param>
     /// <response code="204">The restaurant was successfully updated</response>
     /// <response code="404">If the restaurant with the given ID was not found</response>
     /// <response code="400">If the update data is invalid</response>
@@ -112,12 +118,13 @@ public class RestaurantController : ControllerBase
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     [ProducesResponseType(typeof(ValidationProblemDetails), StatusCodes.Status400BadRequest)]
     public async Task<IActionResult> UpdateRestaurant([FromRoute] int restaurantId, 
-                                                      [FromBody]  UpdateRestaurantRequest request)
+                                                      [FromBody]  UpdateRestaurantRequest request,
+                                                                  CancellationToken cancellationToken)
     {
         var command = _mapper.Map<UpdateRestaurantCommand>(request);
         command.Id = restaurantId;
         
-        await _mediator.Send(command); 
+        await _mediator.Send(command, cancellationToken); 
         
         return NoContent();
     }

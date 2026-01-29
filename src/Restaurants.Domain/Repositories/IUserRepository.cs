@@ -5,6 +5,6 @@ namespace Restaurants.Domain.Repositories;
 
 public interface IUserRepository
 {
-    Task<User?> GetByIdAsync(int userId, CancellationToken cancellationToken = default);
-    Task<Result> UpdateAsync(User user, CancellationToken cancellationToken = default);
+    Task<User?> GetByIdAsync(int userId);
+    Task<Result> UpdateAsync(User user);
 }

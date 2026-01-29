@@ -14,10 +14,10 @@ internal class UserRepository : IUserRepository
         _userManager = userManager;
     }
 
-    public async Task<User?> GetByIdAsync(int userId, CancellationToken cancellationToken = default) 
+    public async Task<User?> GetByIdAsync(int userId) 
             => await _userManager.FindByIdAsync(userId.ToString());
 
-    public async Task<Result> UpdateAsync(User user, CancellationToken cancellationToken = default)
+    public async Task<Result> UpdateAsync(User user)
     {
         ArgumentNullException.ThrowIfNull(user);
         

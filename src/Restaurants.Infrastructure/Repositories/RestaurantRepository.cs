@@ -14,26 +14,26 @@ internal class RestaurantRepository : IRestaurantRepository
         _context = context;
     }
 
-    public async Task<IEnumerable<Restaurant>> GetAllAsync()
+    public async Task<IEnumerable<Restaurant>> GetAllAsync(CancellationToken cancellationToken = default)
         => await _context.Restaurants.AsNoTracking()
                                      .Include(x => x.Dishes)
-                                     .ToListAsync();
+                                     .ToListAsync(cancellationToken);
 
-    public async Task<Restaurant?> GetByIdAsync(int id) 
+    public async Task<Restaurant?> GetByIdAsync(int id, CancellationToken cancellationToken = default) 
         => await _context.Restaurants.Include(x => x.Dishes)
-                                     .FirstOrDefaultAsync(x => x.Id == id);
+                                     .FirstOrDefaultAsync(x => x.Id == id, cancellationToken);
 
-    public async Task AddAsync(Restaurant restaurant)
+    public async Task AddAsync(Restaurant restaurant, CancellationToken cancellationToken = default)
     {
        ArgumentNullException.ThrowIfNull(restaurant);
        
-       await _context.Restaurants.AddAsync(restaurant);
+       await _context.Restaurants.AddAsync(restaurant, cancellationToken);
     }
 
-    public async Task<bool> DeleteAsync(int id)
+    public async Task<bool> DeleteAsync(int id, CancellationToken cancellationToken = default)
     {
         var restaurant = await _context.Restaurants.Include(x => x.Dishes)
-                                                   .FirstOrDefaultAsync(x => x.Id == id);
+                                                   .FirstOrDefaultAsync(x => x.Id == id, cancellationToken);
         if (restaurant is null)
         {
             return false;
@@ -51,12 +51,14 @@ internal class RestaurantRepository : IRestaurantRepository
         _context.Restaurants.Update(restaurant);
     }
 
-    public async Task<bool> ExistsAsync(int id)
+    public async Task<bool> ExistsAsync(int id, CancellationToken cancellationToken = default)
     {
         return await _context.Restaurants.AsNoTracking()
-                                         .AnyAsync(x => x.Id == id);
+                                         .AnyAsync(x => x.Id == id, 
+                                                   cancellationToken);
     }
     
-    public async Task SaveChangesAsync() => await _context.SaveChangesAsync();
+    public async Task SaveChangesAsync(CancellationToken cancellationToken = default) 
+            => await _context.SaveChangesAsync(cancellationToken);
     
 }

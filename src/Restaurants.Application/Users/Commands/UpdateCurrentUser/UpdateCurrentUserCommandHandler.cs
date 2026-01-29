@@ -48,7 +48,7 @@ public class UpdateCurrentUserCommandHandler : IRequestHandler<UpdateCurrentUser
             throw new UnauthenticatedException();
         }
         
-        var user = await _userRepository.GetByIdAsync(userId.Value, cancellationToken);
+        var user = await _userRepository.GetByIdAsync(userId.Value);
 
         if (user is null)
         {
@@ -57,7 +57,7 @@ public class UpdateCurrentUserCommandHandler : IRequestHandler<UpdateCurrentUser
         
         _mapper.Map(request, user);
         
-        var updateResult = await _userRepository.UpdateAsync(user, cancellationToken);
+        var updateResult = await _userRepository.UpdateAsync(user);
 
         if (!updateResult.Succeeded)
         {

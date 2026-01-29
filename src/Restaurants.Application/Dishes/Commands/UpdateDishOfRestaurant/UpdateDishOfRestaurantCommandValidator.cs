@@ -1,5 +1,4 @@
 using FluentValidation;
-using Restaurants.Domain;
 using Restaurants.Domain.Constants;
 
 namespace Restaurants.Application.Dishes.Commands.UpdateDishOfRestaurant;
