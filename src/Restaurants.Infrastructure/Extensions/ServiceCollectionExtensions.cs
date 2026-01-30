@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -20,12 +21,13 @@ public static class ServiceCollectionExtensions
         services.AddDbContext<RestaurantDbContext>(options => options.UseSqlServer(connectionString));
 
         services.AddIdentityApiEndpoints<User>()
+                .AddRoles<IdentityRole<int>>()
                 .AddEntityFrameworkStores<RestaurantDbContext>();
         
         services.AddScoped<IRestaurantRepository, RestaurantRepository>();
         services.AddScoped<IDishRepository, DishRepository>();
         services.AddScoped<IUserRepository, UserRepository>();
         
-        services.AddScoped<IDataSeeder, RestaurantDataSeeder>();
+        services.AddScoped<IDataSeeder, DataSeeder>();
     }
 }
