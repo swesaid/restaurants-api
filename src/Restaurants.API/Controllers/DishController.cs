@@ -1,5 +1,6 @@
 using AutoMapper;
 using MediatR;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Restaurants.API.Models;
 using Restaurants.Application.Dishes.Commands.CreateDishForRestaurant;
@@ -9,6 +10,7 @@ using Restaurants.Application.Dishes.Commands.UpdateDishOfRestaurant;
 using Restaurants.Application.Dishes.DTO;
 using Restaurants.Application.Dishes.Queries.GetAllDishesOfRestaurant;
 using Restaurants.Application.Dishes.Queries.GetDishOfRestaurantById;
+using Restaurants.Domain.Constants;
 
 namespace Restaurants.API.Controllers;
 
@@ -34,6 +36,7 @@ public class DishController : ControllerBase
     /// <returns>A list of dishes belonging to the restaurant.</returns>
     
     [HttpGet]
+    [AllowAnonymous]
     [ProducesResponseType(typeof(IEnumerable<DishDto>), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     
@@ -53,6 +56,7 @@ public class DishController : ControllerBase
     /// <returns>The detailed information of the dish.</returns>
 
     [HttpGet("{dishId:int}")]
+    [AllowAnonymous]
     [ProducesResponseType(typeof(DishDto), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     
@@ -73,6 +77,7 @@ public class DishController : ControllerBase
     /// <returns>The newly created dish.</returns>
 
     [HttpPost]
+    [Authorize(Roles = $"{DomainConstants.OwnerRole},{DomainConstants.AdminRole}")]
     [ProducesResponseType(typeof(DishDto), StatusCodes.Status201Created)]
     [ProducesResponseType(typeof(ValidationProblemDetails), StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
@@ -104,6 +109,7 @@ public class DishController : ControllerBase
     /// <param name="cancellationToken">Token to observe while waiting for the request to complete.</param>
 
     [HttpDelete("{dishId:int}")]
+    [Authorize(Roles = $"{DomainConstants.OwnerRole},{DomainConstants.AdminRole}")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
 
@@ -123,6 +129,7 @@ public class DishController : ControllerBase
     /// <remarks>This operation cannot be undone.</remarks>
     
     [HttpDelete]
+    [Authorize(Roles = $"{DomainConstants.OwnerRole},{DomainConstants.AdminRole}")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     
@@ -141,6 +148,7 @@ public class DishController : ControllerBase
     /// <param name="cancellationToken">Token to observe while waiting for the request to complete.</param>
     
     [HttpPut("{dishId:int}")]
+    [Authorize(Roles = $"{DomainConstants.OwnerRole},{DomainConstants.AdminRole}")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     [ProducesResponseType(typeof(ValidationProblemDetails), StatusCodes.Status400BadRequest)]

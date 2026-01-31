@@ -176,19 +176,19 @@ internal class DataSeeder : IDataSeeder
         [
             new() 
             { 
-                UserName = "admin", 
+                UserName = "admin@restaurant.com", 
                 Email = "admin@restaurant.com", 
                 EmailConfirmed = true 
             },
             new() 
             { 
-                UserName = "john.doe", 
+                UserName = "john.doe@hotmail.com", 
                 Email = "john.doe@hotmail.com", 
                 EmailConfirmed = true 
             },
             new() 
             { 
-                UserName = "owner", 
+                UserName = "owner@restaurant.com", 
                 Email = "owner@restaurant.com", 
                 EmailConfirmed = true 
             },

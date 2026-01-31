@@ -23,12 +23,32 @@ Content-Type: application/json
   "password": "Password"
 }
 
-### Log in user
+### Log in as user
 
 POST {{RestaurantsAPI_HostAddress}}/api/identity/login
 Content-Type: application/json
 
 {
-  "email": "testuser@test.com",
-  "password": "Password1!"
+  "email": "john.doe@hotmail.com",
+  "password": "Password123!"
+}
+
+### Log in as owner
+
+POST {{RestaurantsAPI_HostAddress}}/api/identity/login
+Content-Type: application/json
+
+{
+  "email": "owner@restaurant.com",
+  "password": "Password123!"
+}
+
+### Log in as admin
+
+POST {{RestaurantsAPI_HostAddress}}/api/identity/login
+Content-Type: application/json
+
+{
+  "email": "owner@restaurant.com",
+  "password": "Password123!"
 }
