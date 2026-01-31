@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
+using Restaurants.Domain.Constants;
 using Restaurants.Domain.Entities;
 using Restaurants.Infrastructure.Persistence;
 
@@ -163,9 +164,9 @@ internal class DataSeeder : IDataSeeder
     {
         return
         [
-            new() { Name = "Admin" },
-            new() { Name = "User" },
-            new() { Name = "Owner" }
+            new() { Name = DomainConstants.AdminRole },
+            new() { Name = DomainConstants.UserRole },
+            new() { Name = DomainConstants.OwnerRole }
         ];
     }
     
@@ -198,9 +199,9 @@ internal class DataSeeder : IDataSeeder
     {
         return email switch
         {
-            "admin@restaurant.com" => "Admin",
-            "owner@restaurant.com" => "Owner",
-            _ => "User"
+            "admin@restaurant.com" => DomainConstants.AdminRole,
+            "owner@restaurant.com" => DomainConstants.OwnerRole,
+            _ => DomainConstants.UserRole
         };
     }
 }

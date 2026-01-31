@@ -8,11 +8,17 @@ public static class DomainConstants
     #endregion
     
     #region Address
-    public const string PostalCodeRegex = @"^\d{2}-\d{3}$";
+    public const string PostalCodeRegex = @"^[A-Za-z0-9][A-Za-z0-9 \-]{1,10}[A-Za-z0-9]$";
     #endregion
     
     #region Dish
     public const int DishNameMinLength = 3;
     public const int DishNameMaxLength = 100;
+    #endregion
+    
+    #region User
+    public const string AdminRole = "Admin";
+    public const string OwnerRole = "Owner";
+    public const string UserRole = "User";
     #endregion
 }

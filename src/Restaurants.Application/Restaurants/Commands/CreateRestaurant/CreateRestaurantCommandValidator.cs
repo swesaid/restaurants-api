@@ -34,14 +34,13 @@ public class CreateRestaurantCommandValidator : AbstractValidator<CreateRestaura
             .EmailAddress()
             .WithMessage("Please provide a valid email address");
 
-        RuleFor(command => command.Address)
-            .NotNull()
-            .DependentRules(() =>
-            {
-                RuleFor(command => command.Address!.PostalCode)
-                    .Matches(DomainConstants.PostalCodeRegex)
-                    .WithMessage("Please provide a valid postal code (XX-XXX).");
-            });
+        When(command => command.Address is not null, () =>
+        {
+           RuleFor(command => command.Address!.PostalCode)
+                .Matches(DomainConstants.PostalCodeRegex)
+                .WithMessage("Please provide a valid postal code.")
+                .When(command => !string.IsNullOrWhiteSpace(command.Address!.PostalCode));
+        });
 
     }
 }
