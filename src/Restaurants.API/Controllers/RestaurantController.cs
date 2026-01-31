@@ -1,5 +1,6 @@
 using AutoMapper;
 using MediatR;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Restaurants.API.Models;
 using Restaurants.Application.Restaurants.Commands.CreateRestaurant;
@@ -8,11 +9,13 @@ using Restaurants.Application.Restaurants.Commands.UpdateRestaurant;
 using Restaurants.Application.Restaurants.DTO;
 using Restaurants.Application.Restaurants.Queries.GetAllRestaurants;
 using Restaurants.Application.Restaurants.Queries.GetRestaurantById;
+using Restaurants.Domain.Constants;
 
 namespace Restaurants.API.Controllers;
 
 [ApiController]
 [Route("api/restaurants")]
+[Authorize]
 
 public class RestaurantController : ControllerBase
 {
@@ -33,6 +36,7 @@ public class RestaurantController : ControllerBase
     /// <response code="200">Returns the list of all restaurants</response>
     
     [HttpGet]
+    [AllowAnonymous]
     [ProducesResponseType(typeof(IEnumerable<RestaurantDto>), StatusCodes.Status200OK)]
     public async Task<ActionResult<IEnumerable<RestaurantDto>>> GetAllRestaurants(CancellationToken cancellationToken)
     {
@@ -50,6 +54,7 @@ public class RestaurantController : ControllerBase
     /// <response code="404">If the restaurant with the given ID was not found</response>
      
     [HttpGet("{restaurantId:int}")]
+    [AllowAnonymous]
     [ProducesResponseType(typeof(RestaurantDto), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<ActionResult<RestaurantDto>> GetRestaurantById([FromRoute] int restaurantId, CancellationToken cancellationToken)
@@ -68,6 +73,7 @@ public class RestaurantController : ControllerBase
     /// <response code="400">If the request data is invalid (e.g. missing name, invalid email)</response>
     
     [HttpPost]
+    [Authorize(Roles = $"{DomainConstants.OwnerRole},{DomainConstants.AdminRole}")]
     [ProducesResponseType(typeof(RestaurantDto), StatusCodes.Status201Created)]
     [ProducesResponseType(typeof(ValidationProblemDetails), StatusCodes.Status400BadRequest)]
     public async Task<IActionResult> CreateRestaurantAsync([FromBody] CreateRestaurantRequest request, 
@@ -95,6 +101,7 @@ public class RestaurantController : ControllerBase
     /// <response code="404">If the restaurant with the given ID was not found</response>
     
     [HttpDelete("{restaurantId:int}")]
+    [Authorize(Roles = $"{DomainConstants.OwnerRole},{DomainConstants.AdminRole}")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<IActionResult> DeleteRestaurant([FromRoute] int restaurantId, CancellationToken cancellationToken)
@@ -114,6 +121,7 @@ public class RestaurantController : ControllerBase
     /// <response code="400">If the update data is invalid</response>
 
     [HttpPatch("{restaurantId:int}")]
+    [Authorize(Roles = $"{DomainConstants.OwnerRole},{DomainConstants.AdminRole}")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     [ProducesResponseType(typeof(ValidationProblemDetails), StatusCodes.Status400BadRequest)]
