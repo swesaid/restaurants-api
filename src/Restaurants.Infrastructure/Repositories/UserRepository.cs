@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Identity;
 using Restaurants.Domain.Common;
 using Restaurants.Domain.Entities;
 using Restaurants.Domain.Repositories;
+using Restaurants.Infrastructure.Extensions;
 
 namespace Restaurants.Infrastructure.Repositories;
 
@@ -14,18 +15,36 @@ internal class UserRepository : IUserRepository
         _userManager = userManager;
     }
 
-    public async Task<User?> GetByIdAsync(int userId) 
-            => await _userManager.FindByIdAsync(userId.ToString());
+    public async Task<User?> GetByIdAsync(int userId)
+        => await _userManager.FindByIdAsync(userId.ToString());
 
     public async Task<Result> UpdateAsync(User user)
     {
         ArgumentNullException.ThrowIfNull(user);
-        
-        var result = await _userManager.UpdateAsync(user);
 
-        var errors = result.Errors.Select(error => new Error(error.Code, error.Description));
-        
-        return !result.Succeeded ? Result.Failure(errors) : 
-                                   Result.Success();
+        var identityResult = await _userManager.UpdateAsync(user);
+
+        return identityResult.ToResult();
+    }
+
+    public async Task<Result> AssignUserToRoleAsync(User user, string role)
+    {
+        ArgumentNullException.ThrowIfNull(user);
+        ArgumentException.ThrowIfNullOrWhiteSpace(role);
+
+        if (await _userManager.IsInRoleAsync(user, role))
+        {
+            return Result.Success();
+        }
+
+        var identityResult = await _userManager.AddToRoleAsync(user, role);
+
+        return identityResult.ToResult();
+    }
+
+    public async Task<IEnumerable<string>> GetRolesAsync(User user)
+    {
+        var roles = await _userManager.GetRolesAsync(user);
+        return roles;
     }
 }

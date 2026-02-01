@@ -49,6 +49,6 @@ POST {{RestaurantsAPI_HostAddress}}/api/identity/login
 Content-Type: application/json
 
 {
-  "email": "owner@restaurant.com",
+  "email": "admin@restaurant.com",
   "password": "Password123!"
 }
