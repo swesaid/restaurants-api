@@ -76,7 +76,7 @@ public class RestaurantController : ControllerBase
     [Authorize(Roles = $"{DomainConstants.OwnerRole},{DomainConstants.AdminRole}")]
     [ProducesResponseType(typeof(RestaurantDto), StatusCodes.Status201Created)]
     [ProducesResponseType(typeof(ValidationProblemDetails), StatusCodes.Status400BadRequest)]
-    public async Task<IActionResult> CreateRestaurantAsync([FromBody] CreateRestaurantRequest request, 
+    public async Task<IActionResult> CreateRestaurant([FromBody] CreateRestaurantRequest request, 
                                                                       CancellationToken cancellationToken)
     {
         var command = _mapper.Map<CreateRestaurantCommand>(request);

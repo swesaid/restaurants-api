@@ -44,7 +44,7 @@ internal class ExceptionHandlingMiddleware
             ValidationException => (StatusCodes.Status400BadRequest, "Validation Failed"),
             UnauthenticatedException => (StatusCodes.Status401Unauthorized, "Authentication Required"),
             ArgumentException => (StatusCodes.Status400BadRequest, "Invalid Input"),
-            IdentityValidationException => (StatusCodes.Status400BadRequest, "Identity Validation Failed"),
+            IdentityException => (StatusCodes.Status400BadRequest, "Identity Error"),
             _ => (StatusCodes.Status500InternalServerError, "Internal Server Error"),
         };
 
@@ -79,8 +79,8 @@ internal class ExceptionHandlingMiddleware
             case ValidationException validationException:
                 problemDetails.Extensions["errors"] =  validationException.Errors;
                 break;
-            case IdentityValidationException identityValidationException:
-                problemDetails.Extensions["errors"] =  identityValidationException.Errors;
+            case IdentityException identityException:
+                problemDetails.Extensions["errors"] =  identityException.Errors;
                 break;
         }
     }

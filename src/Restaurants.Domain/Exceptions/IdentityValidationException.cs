@@ -1,18 +1,9 @@
 namespace Restaurants.Domain.Exceptions;
 
-public sealed class IdentityValidationException : Exception
+public sealed class IdentityValidationException : IdentityException
 {
-    public IReadOnlyList<string> Errors { get; }
-
-    public IdentityValidationException(IReadOnlyList<string> errors)
-        :base("Identity validation failed.")
-    {
-        Errors = errors;
-    }
-    
     public IdentityValidationException(string message, IReadOnlyList<string> errors) 
-        : base(message)
+        : base(message, errors)
     {
-        Errors = errors;
     }
 }
