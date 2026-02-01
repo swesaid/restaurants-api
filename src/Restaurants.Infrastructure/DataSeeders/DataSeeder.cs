@@ -164,9 +164,9 @@ internal class DataSeeder : IDataSeeder
     {
         return
         [
-            new() { Name = DomainConstants.AdminRole },
-            new() { Name = DomainConstants.UserRole },
-            new() { Name = DomainConstants.OwnerRole }
+            new() { Name = Roles.Admin },
+            new() { Name = Roles.Owner },
+            new() { Name = Roles.User }
         ];
     }
     
@@ -199,9 +199,9 @@ internal class DataSeeder : IDataSeeder
     {
         return email switch
         {
-            "admin@restaurant.com" => DomainConstants.AdminRole,
-            "owner@restaurant.com" => DomainConstants.OwnerRole,
-            _ => DomainConstants.UserRole
+            "admin@restaurant.com" => Roles.Admin,
+            "owner@restaurant.com" => Roles.Owner,
+            _ => Roles.User
         };
     }
 }

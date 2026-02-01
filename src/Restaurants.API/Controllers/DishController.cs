@@ -77,7 +77,7 @@ public class DishController : ControllerBase
     /// <returns>The newly created dish.</returns>
 
     [HttpPost]
-    [Authorize(Roles = $"{DomainConstants.OwnerRole},{DomainConstants.AdminRole}")]
+    [Authorize(Roles = $"{Roles.Owner},{Roles.Admin}")]
     [ProducesResponseType(typeof(DishDto), StatusCodes.Status201Created)]
     [ProducesResponseType(typeof(ValidationProblemDetails), StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
@@ -109,7 +109,7 @@ public class DishController : ControllerBase
     /// <param name="cancellationToken">Token to observe while waiting for the request to complete.</param>
 
     [HttpDelete("{dishId:int}")]
-    [Authorize(Roles = $"{DomainConstants.OwnerRole},{DomainConstants.AdminRole}")]
+    [Authorize(Roles = $"{Roles.Owner},{Roles.Admin}")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
 
@@ -129,7 +129,7 @@ public class DishController : ControllerBase
     /// <remarks>This operation cannot be undone.</remarks>
     
     [HttpDelete]
-    [Authorize(Roles = $"{DomainConstants.OwnerRole},{DomainConstants.AdminRole}")]
+    [Authorize(Roles = $"{Roles.Owner},{Roles.Admin}")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     
@@ -148,7 +148,7 @@ public class DishController : ControllerBase
     /// <param name="cancellationToken">Token to observe while waiting for the request to complete.</param>
     
     [HttpPut("{dishId:int}")]
-    [Authorize(Roles = $"{DomainConstants.OwnerRole},{DomainConstants.AdminRole}")]
+    [Authorize(Roles = $"{Roles.Owner},{Roles.Admin}")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     [ProducesResponseType(typeof(ValidationProblemDetails), StatusCodes.Status400BadRequest)]

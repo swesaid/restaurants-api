@@ -8,12 +8,12 @@ public class UpdateCurrentUserCommandValidator : AbstractValidator<UpdateCurrent
     public UpdateCurrentUserCommandValidator()
     {
         RuleFor(command => command.DateOfBirth)
-            .Must(date => BeAtValidAge(date.Value))
+            .Must(date => BeAtValidAge(date!.Value))
             .WithMessage($"You must be at least {ApplicationConstants.UserMinAge} years old and not older than {ApplicationConstants.UserMaxAge}.")
             .When(command => command.DateOfBirth.HasValue);
-        
+
         RuleFor(command => command.Country)
-            .Must(Countries.Contains)
+            .Must(Countries.All.Contains!)
             .WithMessage("The country you provided is not valid.")
             .When(command => !string.IsNullOrWhiteSpace(command.Country));
     }

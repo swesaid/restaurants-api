@@ -1,8 +1,10 @@
+using System.Collections.Frozen;
+
 namespace Restaurants.Domain.Constants;
 
 public static class Countries
 {
-    public static readonly IReadOnlySet<string> All = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
+    public static readonly FrozenSet<string> All = new[]
     {
         // A
         "Afghanistan", "Albania", "Algeria", "Andorra", "Angola", "Antigua and Barbuda", 
@@ -93,15 +95,6 @@ public static class Countries
 
         // Z
         "Zambia", "Zimbabwe"
-    };
-
-    public static bool Contains(string? country)
-    {
-        if (string.IsNullOrWhiteSpace(country))
-        {
-            return false; //Or ArgumentException?
-        }
         
-        return All.Contains(country);
-    }
+    }.ToFrozenSet(StringComparer.OrdinalIgnoreCase);
 }

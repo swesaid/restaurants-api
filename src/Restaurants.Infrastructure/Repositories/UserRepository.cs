@@ -47,4 +47,19 @@ internal class UserRepository : IUserRepository
         var roles = await _userManager.GetRolesAsync(user);
         return roles;
     }
+
+    public async Task<Result> RemoveUserFromRoleAsync(User user, string role)
+    {
+        ArgumentNullException.ThrowIfNull(user);
+        ArgumentException.ThrowIfNullOrWhiteSpace(role);
+
+        if (!await _userManager.IsInRoleAsync(user, role))
+        {
+            return Result.Success();
+        }
+
+        var identityResult = await _userManager.RemoveFromRoleAsync(user, role);
+
+        return identityResult.ToResult();
+    }
 }
