@@ -1,5 +1,7 @@
+using System.Globalization;
 using System.Security.Claims;
 using Restaurants.Application.Users;
+using Restaurants.Infrastructure.Constants;
 
 namespace Restaurants.API.Contexts;
 
@@ -32,6 +34,23 @@ internal class UserContext : IUserContext
     
     public bool IsAuthenticated => User?.Identity?.IsAuthenticated ?? false;
 
+    public DateOnly? DateOfBirth
+    {
+        get
+        {
+            var dateOfBirthClaim = User?.FindFirstValue(AppClaimTypes.DateOfBirth);
+
+            if (DateOnly.TryParseExact(dateOfBirthClaim, 
+                                         AppClaimTypes.DateOfBirthFormat, 
+                                         CultureInfo.InvariantCulture,
+                                         DateTimeStyles.None, 
+                                         out var dateOfBirth))
+            {
+                return dateOfBirth;
+            }
+
+            return null;
+        }
+    }
     public bool IsInRole(string role) => User?.IsInRole(role) ?? false;
-    
 }

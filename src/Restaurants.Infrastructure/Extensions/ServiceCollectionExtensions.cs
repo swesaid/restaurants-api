@@ -1,9 +1,14 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Restaurants.Domain.Constants;
 using Restaurants.Domain.Entities;
 using Restaurants.Domain.Repositories;
+using Restaurants.Infrastructure.Authorization;
+using Restaurants.Infrastructure.Authorization.Requirements;
+using Restaurants.Infrastructure.Constants;
 using Restaurants.Infrastructure.DataSeeders;
 using Restaurants.Infrastructure.Persistence;
 using Restaurants.Infrastructure.Repositories;
@@ -22,12 +27,22 @@ public static class ServiceCollectionExtensions
 
         services.AddIdentityApiEndpoints<User>()
                 .AddRoles<IdentityRole<int>>()
+                .AddClaimsPrincipalFactory<RestaurantUserClaimsPrincipalFactory>()
                 .AddEntityFrameworkStores<RestaurantDbContext>();
+
+        //Policies
+        
+        services.AddAuthorizationBuilder()
+            .AddPolicy(PolicyNames.HasAllowedAgeRange,
+                builder => builder.AddRequirements(
+                    new AgeRangeRequirement(DomainConstants.UserMinAge, DomainConstants.UserMaxAge)));
         
         services.AddScoped<IRestaurantRepository, RestaurantRepository>();
         services.AddScoped<IDishRepository, DishRepository>();
         services.AddScoped<IUserRepository, UserRepository>();
         
         services.AddScoped<IDataSeeder, DataSeeder>();
+        
+        services.AddScoped<IAuthorizationHandler, AgeRangeRequirementHandler>();
     }
 }

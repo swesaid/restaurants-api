@@ -6,4 +6,5 @@ public interface IUserContext
     string? UserEmail { get; }
     bool IsAuthenticated { get; }
     bool IsInRole(string role);
+    DateOnly? DateOfBirth { get; }
 }
