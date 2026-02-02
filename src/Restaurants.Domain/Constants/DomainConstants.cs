@@ -15,4 +15,9 @@ public static class DomainConstants
     public const int DishNameMinLength = 3;
     public const int DishNameMaxLength = 100;
     #endregion
+    
+    #region User
+    public const int UserMaxAge = 125;
+    public const int UserMinAge = 18;
+    #endregion
 }

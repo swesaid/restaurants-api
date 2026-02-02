@@ -11,6 +11,7 @@ using Restaurants.Application.Dishes.DTO;
 using Restaurants.Application.Dishes.Queries.GetAllDishesOfRestaurant;
 using Restaurants.Application.Dishes.Queries.GetDishOfRestaurantById;
 using Restaurants.Domain.Constants;
+using Restaurants.Infrastructure.Constants;
 
 namespace Restaurants.API.Controllers;
 
@@ -71,13 +72,18 @@ public class DishController : ControllerBase
     /// <summary>
     /// Creates a new dish for a specific restaurant.
     /// </summary>
+    /// <remarks>
+    /// Requires the user to have the <b>Owner</b> or <b>Admin</b> role.
+    /// <br/>
+    /// The user must also satisfy the <b>Age Requirement</b> (Policy: HasAllowedAgeRange).
+    /// </remarks>
     /// <param name="restaurantId">The unique identifier of the restaurant.</param>
     /// <param name="request">The dish creation payload.</param>
     /// <param name="cancellationToken">Token to observe while waiting for the request to complete.</param>
     /// <returns>The newly created dish.</returns>
 
     [HttpPost]
-    [Authorize(Roles = $"{Roles.Owner},{Roles.Admin}")]
+    [Authorize(Roles = $"{Roles.Owner},{Roles.Admin}", Policy = PolicyNames.HasAllowedAgeRange)]
     [ProducesResponseType(typeof(DishDto), StatusCodes.Status201Created)]
     [ProducesResponseType(typeof(ValidationProblemDetails), StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
@@ -104,12 +110,17 @@ public class DishController : ControllerBase
     /// <summary>
     /// Deletes a specific dish from a restaurant.
     /// </summary>
+    /// <remarks>
+    /// Requires the user to have the <b>Owner</b> or <b>Admin</b> role.
+    /// <br/>
+    /// The user must also satisfy the <b>Age Requirement</b> (Policy: HasAllowedAgeRange).
+    /// </remarks>
     /// <param name="restaurantId">The unique identifier of the restaurant.</param>
     /// <param name="dishId">The unique identifier of the dish to delete.</param>
     /// <param name="cancellationToken">Token to observe while waiting for the request to complete.</param>
 
     [HttpDelete("{dishId:int}")]
-    [Authorize(Roles = $"{Roles.Owner},{Roles.Admin}")]
+    [Authorize(Roles = $"{Roles.Owner},{Roles.Admin}", Policy = PolicyNames.HasAllowedAgeRange)]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
 
@@ -124,12 +135,17 @@ public class DishController : ControllerBase
     /// <summary>
     /// Deletes all dishes for a specific restaurant.
     /// </summary>
+    /// <remarks>
+    /// Requires the user to have the <b>Owner</b> or <b>Admin</b> role.
+    /// <br/>
+    /// The user must also satisfy the <b>Age Requirement</b> (Policy: HasAllowedAgeRange).
+    /// </remarks>
     /// <param name="restaurantId">The unique identifier of the restaurant.</param>
     /// <param name="cancellationToken">Token to observe while waiting for the request to complete.</param>
     /// <remarks>This operation cannot be undone.</remarks>
     
     [HttpDelete]
-    [Authorize(Roles = $"{Roles.Owner},{Roles.Admin}")]
+    [Authorize(Roles = $"{Roles.Owner},{Roles.Admin}", Policy = PolicyNames.HasAllowedAgeRange)]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     
@@ -142,14 +158,18 @@ public class DishController : ControllerBase
     /// <summary>
     /// Updates an existing dish in a restaurant.
     /// </summary>
+    /// <remarks>
+    /// Requires the user to have the <b>Owner</b> or <b>Admin</b> role.
+    /// <br/>
+    /// The user must also satisfy the <b>Age Requirement</b> (Policy: HasAllowedAgeRange).
+    /// </remarks>
     /// <param name="restaurantId">The unique identifier of the restaurant.</param>
     /// <param name="dishId">The unique identifier of the dish to update.</param>
     /// <param name="request">The dish update payload.</param>
     /// <param name="cancellationToken">Token to observe while waiting for the request to complete.</param>
     
     [HttpPut("{dishId:int}")]
-    [Authorize(Roles = $"{Roles.Owner},{Roles.Admin}")]
-    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [Authorize(Roles = $"{Roles.Owner},{Roles.Admin}", Policy = PolicyNames.HasAllowedAgeRange)] [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     [ProducesResponseType(typeof(ValidationProblemDetails), StatusCodes.Status400BadRequest)]
     

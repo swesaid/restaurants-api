@@ -10,6 +10,7 @@ using Restaurants.Application.Restaurants.DTO;
 using Restaurants.Application.Restaurants.Queries.GetAllRestaurants;
 using Restaurants.Application.Restaurants.Queries.GetRestaurantById;
 using Restaurants.Domain.Constants;
+using Restaurants.Infrastructure.Constants;
 
 namespace Restaurants.API.Controllers;
 
@@ -66,6 +67,11 @@ public class RestaurantController : ControllerBase
     /// <summary>
     /// Creates a new restaurant.
     /// </summary>
+    /// <remarks>
+    /// Requires the user to have the <b>Owner</b> or <b>Admin</b> role.
+    /// <br/>
+    /// The user must also satisfy the <b>Age Requirement</b> (Policy: HasAllowedAgeRange).
+    /// </remarks>
     /// <param name="request">The restaurant creation payload.</param>
     /// <param name="cancellationToken">Token to observe while waiting for the request to complete.</param>
     /// <returns>The ID of the newly created restaurant.</returns>
@@ -73,11 +79,11 @@ public class RestaurantController : ControllerBase
     /// <response code="400">If the request data is invalid (e.g. missing name, invalid email)</response>
     
     [HttpPost]
-    [Authorize(Roles = $"{Roles.Owner},{Roles.Admin}")]
+    [Authorize(Roles = $"{Roles.Owner},{Roles.Admin}", Policy = PolicyNames.HasAllowedAgeRange)]
     [ProducesResponseType(typeof(RestaurantDto), StatusCodes.Status201Created)]
     [ProducesResponseType(typeof(ValidationProblemDetails), StatusCodes.Status400BadRequest)]
     public async Task<IActionResult> CreateRestaurant([FromBody] CreateRestaurantRequest request, 
-                                                                      CancellationToken cancellationToken)
+                                                                 CancellationToken cancellationToken)
     {
         var command = _mapper.Map<CreateRestaurantCommand>(request);
         int restaurantId = await _mediator.Send(command, cancellationToken);
@@ -95,13 +101,18 @@ public class RestaurantController : ControllerBase
     /// <summary>
     /// Deletes a specific restaurant.
     /// </summary>
+    /// <remarks>
+    /// Requires the user to have the <b>Owner</b> or <b>Admin</b> role.
+    /// <br/>
+    /// The user must also satisfy the <b>Age Requirement</b> (Policy: HasAllowedAgeRange).
+    /// </remarks>
     /// <param name="restaurantId">The unique identifier of the restaurant to delete.</param>
     /// <param name="cancellationToken">Token to observe while waiting for the request to complete.</param>
     /// <response code="204">The restaurant was successfully deleted</response>
     /// <response code="404">If the restaurant with the given ID was not found</response>
     
     [HttpDelete("{restaurantId:int}")]
-    [Authorize(Roles = $"{Roles.Owner},{Roles.Admin}")]
+    [Authorize(Roles = $"{Roles.Owner},{Roles.Admin}", Policy = PolicyNames.HasAllowedAgeRange)]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<IActionResult> DeleteRestaurant([FromRoute] int restaurantId, CancellationToken cancellationToken)
@@ -113,6 +124,11 @@ public class RestaurantController : ControllerBase
     /// <summary>
     /// Updates an existing restaurant.
     /// </summary>
+    /// <remarks>
+    /// Requires the user to have the <b>Owner</b> or <b>Admin</b> role.
+    /// <br/>
+    /// The user must also satisfy the <b>Age Requirement</b> (Policy: HasAllowedAgeRange).
+    /// </remarks>
     /// <param name="restaurantId">The unique identifier of the restaurant to update.</param>
     /// <param name="request">The updated values for the restaurant.</param>
     /// <param name="cancellationToken">Token to observe while waiting for the request to complete.</param>
@@ -121,7 +137,7 @@ public class RestaurantController : ControllerBase
     /// <response code="400">If the update data is invalid</response>
 
     [HttpPatch("{restaurantId:int}")]
-    [Authorize(Roles = $"{Roles.Owner},{Roles.Admin}")]
+    [Authorize(Roles = $"{Roles.Owner},{Roles.Admin}", Policy = PolicyNames.HasAllowedAgeRange)]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     [ProducesResponseType(typeof(ValidationProblemDetails), StatusCodes.Status400BadRequest)]

@@ -20,6 +20,17 @@ public class UserController : ControllerBase
     {
         _mediator = mediator;
     }
+    
+    /// <summary>
+    /// Assigns a new role to a specific user.
+    /// </summary>
+    /// <remarks>
+    /// This operation is restricted to users with the <b>Admin</b> role.
+    /// </remarks>
+    /// <param name="userId">The unique identifier of the user to update.</param>
+    /// <param name="request">The request object containing the role name to assign.</param>
+    /// <param name="cancellationToken">The cancellation token to cancel the operation.</param>
+    /// <returns>A status 200 OK if the role was successfully assigned.</returns>
 
     [HttpPost("{userId:int}/roles")]
     [ProducesResponseType(StatusCodes.Status200OK)]
@@ -37,6 +48,17 @@ public class UserController : ControllerBase
         
         return Ok(roles);
     }
+    
+    /// <summary>
+    /// Removes a role from a specific user.
+    /// </summary>
+    /// <remarks>
+    /// This operation is restricted to users with the <b>Admin</b> role.
+    /// </remarks>
+    /// <param name="userId">The unique identifier of the user.</param>
+    /// <param name="roleName">The name of the role to remove (e.g., "Owner", "User").</param>
+    /// <param name="cancellationToken">The cancellation token to cancel the operation.</param>
+    /// <returns>A status 204 No Content if the removal was successful.</returns>
 
     [HttpDelete("{userId:int}/roles/{roleName}")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
