@@ -24,9 +24,16 @@ internal class RestaurantDbContext : IdentityDbContext<User, IdentityRole<int>, 
                     .OwnsOne(x => x.Address);
 
         builder.Entity<Restaurant>()
-                    .HasMany(x => x.Dishes)
-                    .WithOne(x => x.Restaurant)
+                    .HasOne(r => r.Owner)
+                    .WithMany(u => u.OwnedRestaurants)
+                    .HasForeignKey(r => r.OwnerId)
+                    .OnDelete(DeleteBehavior.Cascade);
+        
+        builder.Entity<Dish>()
+                    .HasOne(d => d.Restaurant)
+                    .WithMany(r => r.Dishes)
                     .HasForeignKey(x => x.RestaurantId);
+
     }
     
 }
