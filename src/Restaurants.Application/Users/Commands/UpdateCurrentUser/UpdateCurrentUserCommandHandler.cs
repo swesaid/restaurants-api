@@ -61,10 +61,7 @@ public class UpdateCurrentUserCommandHandler : IRequestHandler<UpdateCurrentUser
 
         if (!updateResult.Succeeded)
         {
-            var errors = updateResult.Errors.Select(e => e.Description)
-                                                   .ToArray();
-            
-            throw new IdentityValidationException("Failed to update user", errors);
+            throw new IdentityValidationException("Failed to update user", updateResult.Errors);
         }
         
         _logger.LogInformation("User with id = {UserId} has been updated", userId);
