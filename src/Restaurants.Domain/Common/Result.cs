@@ -3,11 +3,11 @@ namespace Restaurants.Domain.Common;
 public class Result
 {
     public bool Succeeded { get; }
-    public IReadOnlyList<Error> Errors { get; }
+    public IReadOnlyList<string> Errors { get; }
 
-    protected Result(bool succeeded, IReadOnlyList<Error>? errors = null)
+    protected Result(bool succeeded, IReadOnlyList<string>? errors = null)
     {
-        Errors = errors ?? Array.Empty<Error>();
+        Errors = errors ?? Array.Empty<string>();
 
         if (succeeded && Errors.Any())
         {
@@ -24,7 +24,7 @@ public class Result
 
     public static Result Success() => new(true);
 
-    public static Result Failure(IEnumerable<Error> errors)
+    public static Result Failure(IEnumerable<string> errors)
     {
         ArgumentNullException.ThrowIfNull(errors);
         
@@ -36,7 +36,7 @@ public sealed class Result<T> : Result
 {
     public T? Value { get; }
 
-    private Result(bool succeeded, T? value, IReadOnlyList<Error>? errors = null)
+    private Result(bool succeeded, T? value, IReadOnlyList<string>? errors = null)
         : base(succeeded, errors)
     {
         if (succeeded && value is null)
@@ -59,7 +59,7 @@ public sealed class Result<T> : Result
         return new Result<T>(true, value);
     }
 
-    public new static Result<T> Failure(IEnumerable<Error> errors)
+    public new static Result<T> Failure(IEnumerable<string> errors)
     {
         ArgumentNullException.ThrowIfNull(errors);
         

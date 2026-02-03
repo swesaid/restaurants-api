@@ -48,8 +48,7 @@ public class AssignUserToRoleCommandHandler : IRequestHandler<AssignUserToRoleCo
         if (!result.Succeeded)
         {
             throw new IdentityOperationException($"Failed to assign user with id = {request.UserId} to role {request.Role}", 
-                                                   result.Errors.Select(x => x.Description)
-                                                                .ToArray());
+                                                   result.Errors);
         }
 
         var roles = await _userRepository.GetRolesAsync(user);

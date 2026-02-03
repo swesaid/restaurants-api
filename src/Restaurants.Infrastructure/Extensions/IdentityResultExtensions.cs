@@ -14,7 +14,7 @@ public static class IdentityResultExtensions
             return Result.Success();
         }
 
-        var errors = identityResult.Errors.Select(error => new Error(error.Code, error.Description));
+        var errors = identityResult.Errors.Select(error => error.Description);
         return Result.Failure(errors);
     }
 }
