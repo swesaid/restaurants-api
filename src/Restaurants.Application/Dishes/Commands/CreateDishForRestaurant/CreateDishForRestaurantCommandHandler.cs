@@ -41,15 +41,15 @@ public class CreateDishForRestaurantCommandHandler : IRequestHandler<CreateDishF
             throw new ValidationException(validationResult.Errors);
         }
         
-        if (!await _restaurantRepository.ExistsAsync(request.RestaurantId))
+        if (!await _restaurantRepository.ExistsAsync(request.RestaurantId, cancellationToken))
         {
             throw new RestaurantNotFoundException(request.RestaurantId);
         }
         
         var dish = _mapper.Map<Dish>(request);
 
-        await _dishRepository.AddAsync(dish);
-        await _dishRepository.SaveChangesAsync();
+        await _dishRepository.AddAsync(dish, cancellationToken);
+        await _dishRepository.SaveChangesAsync(cancellationToken);
         
         _logger.LogInformation("Created Dish with id = {DishId} for the Restaurant with id = {RestaurantId}", 
                                 dish.Id,

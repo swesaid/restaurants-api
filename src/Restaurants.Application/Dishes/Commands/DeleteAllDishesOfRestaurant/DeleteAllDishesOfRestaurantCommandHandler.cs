@@ -25,12 +25,12 @@ public class DeleteAllDishesOfRestaurantCommandHandler : IRequestHandler<DeleteA
         ArgumentNullException.ThrowIfNull(request);
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(request.RestaurantId);
 
-        if (!await _restaurantRepository.ExistsAsync(request.RestaurantId))
+        if (!await _restaurantRepository.ExistsAsync(request.RestaurantId, cancellationToken))
         {
             throw new RestaurantNotFoundException(request.RestaurantId);
         }
         
-        int deletedRows = await _dishRepository.DeleteAllForRestaurantAsync(request.RestaurantId);
+        int deletedRows = await _dishRepository.DeleteAllForRestaurantAsync(request.RestaurantId, cancellationToken);
         
         _logger.LogInformation("Deleted {DeletedRows} dishes for restaurant {RestaurantId}", 
                                 deletedRows, 

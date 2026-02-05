@@ -40,12 +40,12 @@ public class UpdateDishOfRestaurantCommandHandler : IRequestHandler<UpdateDishOf
             throw new ValidationException(validationResult.Errors);
         }
 
-        if (!await _restaurantRepository.ExistsAsync(request.RestaurantId))
+        if (!await _restaurantRepository.ExistsAsync(request.RestaurantId, cancellationToken))
         {
             throw new RestaurantNotFoundException(request.RestaurantId);
         }
 
-        var dish = await _dishRepository.GetAsync(request.RestaurantId, request.Id);
+        var dish = await _dishRepository.GetAsync(request.RestaurantId, request.Id, cancellationToken);
 
         if (dish is null)
         {
@@ -55,7 +55,7 @@ public class UpdateDishOfRestaurantCommandHandler : IRequestHandler<UpdateDishOf
         _mapper.Map(request, dish);
         
         _dishRepository.Update(dish);
-        await _dishRepository.SaveChangesAsync();
+        await _dishRepository.SaveChangesAsync(cancellationToken);
         
         _logger.LogInformation("Updated Dish with id = {DishId} for the Restaurant with id = {RestaurantId}", 
                                 dish.Id,

@@ -39,8 +39,8 @@ public class CreateRestaurantCommandHandler : IRequestHandler<CreateRestaurantCo
         
         var restaurant = _mapper.Map<Restaurant>(request);
         
-        await _restaurantRepository.AddAsync(restaurant);
-        await _restaurantRepository.SaveChangesAsync();
+        await _restaurantRepository.AddAsync(restaurant, cancellationToken);
+        await _restaurantRepository.SaveChangesAsync(cancellationToken);
         
         _logger.LogInformation("Created Restaurant with id = {Id}", restaurant.Id);
         
