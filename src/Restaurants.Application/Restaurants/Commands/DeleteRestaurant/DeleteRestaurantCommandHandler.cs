@@ -22,7 +22,7 @@ public class DeleteRestaurantCommandHandler : IRequestHandler<DeleteRestaurantCo
         ArgumentNullException.ThrowIfNull(request);
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(request.Id);
 
-        bool isDeleted = await _restaurantRepository.DeleteAsync(request.Id);
+        bool isDeleted = await _restaurantRepository.DeleteAsync(request.Id, cancellationToken);
 
         if (!isDeleted)
         {
@@ -31,6 +31,6 @@ public class DeleteRestaurantCommandHandler : IRequestHandler<DeleteRestaurantCo
         
         _logger.LogInformation("Deleted Restaurant with id = {Id}", request.Id);
         
-        await _restaurantRepository.SaveChangesAsync();
+        await _restaurantRepository.SaveChangesAsync(cancellationToken);
     }
 }

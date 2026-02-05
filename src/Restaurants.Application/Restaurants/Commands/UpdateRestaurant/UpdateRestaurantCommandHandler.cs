@@ -37,7 +37,7 @@ public class UpdateRestaurantCommandHandler : IRequestHandler<UpdateRestaurantCo
             throw new ValidationException(validationResult.Errors);
         }
         
-        var restaurant = await _restaurantRepository.GetByIdAsync(request.Id);
+        var restaurant = await _restaurantRepository.GetByIdAsync(request.Id, cancellationToken);
 
         if (restaurant is null)
         {
@@ -48,7 +48,7 @@ public class UpdateRestaurantCommandHandler : IRequestHandler<UpdateRestaurantCo
         
         _restaurantRepository.Update(restaurant);
         
-        await _restaurantRepository.SaveChangesAsync();
+        await _restaurantRepository.SaveChangesAsync(cancellationToken);
         
         _logger.LogInformation("Updated Restaurant with id = {Id}", request.Id);
     }
