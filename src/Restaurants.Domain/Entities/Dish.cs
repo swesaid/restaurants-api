@@ -1,6 +1,6 @@
 namespace Restaurants.Domain.Entities;
 
-public class Dish
+public class Dish : IEntity
 {
     public int Id { get; set; }
     public string Name { get; set; } = default!;

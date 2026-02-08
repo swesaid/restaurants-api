@@ -3,7 +3,7 @@ using Microsoft.Extensions.Logging;
 using Restaurants.Application.Extensions;
 using Restaurants.Application.Users;
 
-namespace Restaurants.Infrastructure.Authorization.Requirements;
+namespace Restaurants.Infrastructure.Authorization.Requirements.AgeRange;
 
 internal class AgeRangeRequirementHandler : AuthorizationHandler<AgeRangeRequirement>
 {

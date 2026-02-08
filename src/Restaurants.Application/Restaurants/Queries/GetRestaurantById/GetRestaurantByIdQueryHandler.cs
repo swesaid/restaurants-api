@@ -1,7 +1,9 @@
 using AutoMapper;
 using MediatR;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using Restaurants.Application.Restaurants.DTO;
+using Restaurants.Domain.Entities;
 using Restaurants.Domain.Exceptions;
 using Restaurants.Domain.Repositories;
 
@@ -9,11 +11,11 @@ namespace Restaurants.Application.Restaurants.Queries.GetRestaurantById;
 
 public class GetRestaurantByIdQueryHandler : IRequestHandler<GetRestaurantByIdQuery, RestaurantDto>
 {
-    private readonly IRestaurantRepository _restaurantRepository;
+    private readonly IRepository<Restaurant> _restaurantRepository;
     private readonly IMapper _mapper;
     private readonly ILogger<GetRestaurantByIdQueryHandler> _logger;
 
-    public GetRestaurantByIdQueryHandler(IRestaurantRepository restaurantRepository, 
+    public GetRestaurantByIdQueryHandler(IRepository<Restaurant> restaurantRepository, 
                                          IMapper mapper, 
                                          ILogger<GetRestaurantByIdQueryHandler> logger)
     {
@@ -24,18 +26,18 @@ public class GetRestaurantByIdQueryHandler : IRequestHandler<GetRestaurantByIdQu
 
     public async Task<RestaurantDto> Handle(GetRestaurantByIdQuery request, CancellationToken cancellationToken)
     {
-        int id = request.Id;
-        
-        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(id);
-        
-        var restaurant = await _restaurantRepository.GetByIdAsync(id);
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(request.Id);
 
+        var restaurant = await _restaurantRepository.GetByIdAsync(id: request.Id,
+                                                                  include: q => q.Include(r => r.Dishes),
+                                                                  track: false,
+                                                                  cancellationToken: cancellationToken);
         if (restaurant is null)
         {
-            throw new RestaurantNotFoundException(id);
+            throw new RestaurantNotFoundException(request.Id);
         }
         
-        _logger.LogInformation("Retrieved Restaurant with id = {Id}", id);
+        _logger.LogInformation("Retrieved Restaurant with id = {Id}", request.Id);
 
         return _mapper.Map<RestaurantDto>(restaurant);
     }

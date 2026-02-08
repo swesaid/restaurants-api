@@ -1,7 +1,9 @@
 using AutoMapper;
 using MediatR;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using Restaurants.Application.Dishes.DTO;
+using Restaurants.Domain.Entities;
 using Restaurants.Domain.Exceptions;
 using Restaurants.Domain.Repositories;
 
@@ -10,11 +12,11 @@ namespace Restaurants.Application.Dishes.Queries.GetAllDishesOfRestaurant;
 public class GetAllDishesOfRestaurantQueryHandler : IRequestHandler<GetAllDishesOfRestaurantQuery, IEnumerable<DishDto>>
 {
     private readonly ILogger<GetAllDishesOfRestaurantQueryHandler> _logger;
-    private readonly IRestaurantRepository _restaurantRepository;
+    private readonly IRepository<Restaurant> _restaurantRepository;
     private readonly IMapper _mapper;
 
     public GetAllDishesOfRestaurantQueryHandler(ILogger<GetAllDishesOfRestaurantQueryHandler> logger, 
-                                                IRestaurantRepository restaurantRepository, 
+                                                IRepository<Restaurant> restaurantRepository, 
                                                 IMapper mapper)
     {
         _logger = logger;
@@ -24,8 +26,10 @@ public class GetAllDishesOfRestaurantQueryHandler : IRequestHandler<GetAllDishes
 
     public async Task<IEnumerable<DishDto>> Handle(GetAllDishesOfRestaurantQuery request, CancellationToken cancellationToken)
     {
-        var restaurant = await _restaurantRepository.GetByIdAsync(request.RestaurantId);
-
+        var restaurant = await _restaurantRepository.GetByIdAsync(id: request.RestaurantId, 
+                                                                  track: false, 
+                                                                  include: q => q.Include(r => r.Dishes),
+                                                                  cancellationToken: cancellationToken);
         if (restaurant is null)
         {
             throw new RestaurantNotFoundException(request.RestaurantId);
