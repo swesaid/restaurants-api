@@ -42,9 +42,10 @@ internal class ExceptionHandlingMiddleware
         {
             EntityNotFoundException => (StatusCodes.Status404NotFound, "Not Found"),
             ValidationException => (StatusCodes.Status400BadRequest, "Validation Failed"),
-            UnauthenticatedException => (StatusCodes.Status401Unauthorized, "Authentication Required"),
             ArgumentException => (StatusCodes.Status400BadRequest, "Invalid Input"),
             IdentityException => (StatusCodes.Status400BadRequest, "Identity Error"),
+            ForbiddenException => (StatusCodes.Status403Forbidden, "Forbidden"),
+            UnauthenticatedException => (StatusCodes.Status401Unauthorized, "Authentication Required"),
             _ => (StatusCodes.Status500InternalServerError, "Internal Server Error"),
         };
 

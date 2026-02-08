@@ -6,4 +6,9 @@ public class UnauthenticatedException : Exception
         : base("User is not authenticated.")
     {
     }
+
+    public UnauthenticatedException(string message)
+        : base(message)
+    {
+    }
 }

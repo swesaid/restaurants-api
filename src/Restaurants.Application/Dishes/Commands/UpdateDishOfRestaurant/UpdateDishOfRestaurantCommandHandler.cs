@@ -1,32 +1,35 @@
 using AutoMapper;
 using FluentValidation;
 using MediatR;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
+using Restaurants.Application.Restaurants;
 using Restaurants.Domain.Exceptions;
+using Restaurants.Domain.Exceptions.Security;
 using Restaurants.Domain.Repositories;
-using ValidationException = FluentValidation.ValidationException;
+using ValidationException = Restaurants.Domain.Exceptions.ValidationException;
 
 namespace Restaurants.Application.Dishes.Commands.UpdateDishOfRestaurant;
 
 public class UpdateDishOfRestaurantCommandHandler : IRequestHandler<UpdateDishOfRestaurantCommand>
 {
     private readonly IDishRepository _dishRepository;
-    private readonly IRestaurantRepository _restaurantRepository;
     private readonly IMapper _mapper;
     private readonly IValidator<UpdateDishOfRestaurantCommand> _validator;
     private readonly ILogger<UpdateDishOfRestaurantCommandHandler> _logger;
+    private readonly IRestaurantAuthorizationService _authorizationService;
 
     public UpdateDishOfRestaurantCommandHandler(IDishRepository dishRepository, 
-                                                IRestaurantRepository restaurantRepository, 
                                                 IMapper mapper, 
                                                 IValidator<UpdateDishOfRestaurantCommand> validator, 
-                                                ILogger<UpdateDishOfRestaurantCommandHandler> logger)
+                                                ILogger<UpdateDishOfRestaurantCommandHandler> logger, 
+                                                IRestaurantAuthorizationService authorizationService)
     {
         _dishRepository = dishRepository;
-        _restaurantRepository = restaurantRepository;
         _mapper = mapper;
         _validator = validator;
         _logger = logger;
+        _authorizationService = authorizationService;
     }
 
     public async Task Handle(UpdateDishOfRestaurantCommand request, CancellationToken cancellationToken)
@@ -40,16 +43,19 @@ public class UpdateDishOfRestaurantCommandHandler : IRequestHandler<UpdateDishOf
             throw new ValidationException(validationResult.Errors);
         }
 
-        if (!await _restaurantRepository.ExistsAsync(request.RestaurantId, cancellationToken))
-        {
-            throw new RestaurantNotFoundException(request.RestaurantId);
-        }
-
-        var dish = await _dishRepository.GetAsync(request.RestaurantId, request.Id, cancellationToken);
-
-        if (dish is null)
+        var dish = await _dishRepository.GetByIdAsync(id: request.Id, 
+                                                      include: q => q.Include(d => d.Restaurant),
+                                                      track: true, 
+                                                      cancellationToken: cancellationToken);
+        
+        if (dish?.Restaurant is null || dish.RestaurantId != request.RestaurantId)
         {
             throw new DishNotFoundException(request.RestaurantId, request.Id);
+        }
+        
+        if (!_authorizationService.Authorize(dish.Restaurant))
+        {
+            throw new ForbiddenException("You are not authorized to update a dish of this restaurant.");
         }
         
         _mapper.Map(request, dish);
