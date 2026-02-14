@@ -35,6 +35,7 @@ internal class DataSeeder : IDataSeeder
         
         _logger.LogInformation("Seeding database...");
         
+        await SeedCategoriesAsync();
         await SeedRestaurantsAsync();
         await SeedRolesAsync();
         await SeedUsersWithRolesAsync();
@@ -43,7 +44,7 @@ internal class DataSeeder : IDataSeeder
         
         _logger.LogInformation("Database seeding completed.");
     }
-
+    
     private async Task SeedRolesAsync()
     {
         if (!await _context.Roles.AnyAsync())
@@ -84,6 +85,17 @@ internal class DataSeeder : IDataSeeder
             }
         }
     }
+    
+    private async Task SeedCategoriesAsync()
+    {
+        if (!await _context.Categories.AnyAsync())
+        {
+            _logger.LogInformation("Seeding Categories...");
+            
+            var categories = GetCategories();
+            await _context.Categories.AddRangeAsync(categories);
+        }
+    }
 
     private async Task SeedRestaurantsAsync()
     {
@@ -95,6 +107,43 @@ internal class DataSeeder : IDataSeeder
             await _context.Restaurants.AddRangeAsync(restaurants);
         }
     }
+
+    private static IEnumerable<Category> GetCategories()
+    {
+        return new List<Category>
+        {
+            new Category { Name = "Uncategorized" },
+            
+            new Category { Name = "International" },
+            new Category { Name = "Casual" },
+            new Category { Name = "Vegetarian" },
+            new Category { Name = "Seafood" },
+            new Category { Name = "Steakhouse" },
+
+            new Category { Name = "Japanese" },
+            new Category { Name = "Chinese" },
+            new Category { Name = "Korean" },
+            new Category { Name = "Thai" },
+            new Category { Name = "Vietnamese" },
+            new Category { Name = "Indian" },
+            new Category { Name = "Central Asian" },
+        
+            new Category { Name = "Italian" },
+            new Category { Name = "French" },
+            new Category { Name = "Spanish" },
+            new Category { Name = "Slavic" },
+            new Category { Name = "Nordic" },
+
+            new Category { Name = "Turkish" },
+            new Category { Name = "Middle Eastern" },
+            new Category { Name = "Mediterranean" },
+            new Category { Name = "Caucasian" },
+            
+            new Category { Name = "Mexican" },
+            new Category { Name = "Brazilian" },
+            new Category { Name = "Caribbean" }
+        };
+    }
     
     private static IEnumerable<Restaurant> GetRestaurants()
     {
@@ -103,7 +152,7 @@ internal class DataSeeder : IDataSeeder
             new()
             {
                 Name = "KFC",
-                Category = "Casual", 
+                CategoryId = 2, 
                 Description = "KFC (short for Kentucky Fried Chicken) is an American fast food restaurant chain.",
                 ContactEmail = "contact@kfc.com",
                 HasDelivery = true,
@@ -134,7 +183,7 @@ internal class DataSeeder : IDataSeeder
             new()
             {
                 Name = "McDonald",
-                Category = "Casual",
+                CategoryId = 2,
                 Description = "McDonald's Corporation operates and franchises McDonald's restaurants.",
                 ContactEmail = "contact@mcdonald.com",
                 HasDelivery = true,
