@@ -15,6 +15,7 @@ internal class RestaurantDbContext : IdentityDbContext<User, IdentityRole<int>, 
     
     internal DbSet<Restaurant> Restaurants { get; set; }
     internal DbSet<Dish> Dishes { get; set;  }
+    internal DbSet<Category> Categories { get; set; }
 
     protected override void OnModelCreating(ModelBuilder builder)
     {
@@ -29,11 +30,16 @@ internal class RestaurantDbContext : IdentityDbContext<User, IdentityRole<int>, 
                     .HasForeignKey(r => r.OwnerId)
                     .OnDelete(DeleteBehavior.Cascade);
         
+        builder.Entity<Restaurant>()
+                    .HasOne(r => r.Category)
+                    .WithMany(c => c.Restaurants)
+                    .HasForeignKey(r => r.CategoryId)
+                    .OnDelete(DeleteBehavior.Restrict);
+        
         builder.Entity<Dish>()
                     .HasOne(d => d.Restaurant)
                     .WithMany(r => r.Dishes)
-                    .HasForeignKey(x => x.RestaurantId);
-
+                    .HasForeignKey(x => x.RestaurantId)
+                    .OnDelete(DeleteBehavior.Cascade);
     }
-    
 }
