@@ -21,8 +21,8 @@ public class GetAllRestaurantsQueryHandler : IRequestHandler<GetAllRestaurantsQu
 
     public async Task<IEnumerable<RestaurantDto>> Handle(GetAllRestaurantsQuery request, CancellationToken cancellationToken)
     {
-        var restaurants = _restaurantRepository.GetQueryable(include: q => q.Include(r => r.Dishes),
-                                                                                 track: false);
+        var restaurants = _restaurantRepository.GetQueryable(track: false);
+        
         return await _mapper.ProjectTo<RestaurantDto>(restaurants)
                             .ToListAsync(cancellationToken);
     }

@@ -32,14 +32,15 @@ public class RestaurantController : ControllerBase
     /// <summary>
     /// Retrieves all restaurants.
     /// </summary>
+    /// <param name="queryParameters"></param>
     /// <param name="cancellationToken">Token to observe while waiting for the request to complete.</param>`
     /// <returns>A list of restaurants.</returns>
     /// <response code="200">Returns the list of all restaurants</response>
-    
     [HttpGet]
     [AllowAnonymous]
     [ProducesResponseType(typeof(IEnumerable<RestaurantDto>), StatusCodes.Status200OK)]
-    public async Task<ActionResult<IEnumerable<RestaurantDto>>> GetAllRestaurants(CancellationToken cancellationToken)
+    
+    public async Task<ActionResult<IEnumerable<RestaurantDto>>> GetAllRestaurants([FromQuery] RestaurantQueryParameters queryParameters, CancellationToken cancellationToken)
     {
         var restaurants = await _mediator.Send(new GetAllRestaurantsQuery(), cancellationToken);
         return Ok(restaurants);
@@ -56,9 +57,9 @@ public class RestaurantController : ControllerBase
      
     [HttpGet("{restaurantId:int}")]
     [AllowAnonymous]
-    [ProducesResponseType(typeof(RestaurantDto), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(RestaurantDetailsDto), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
-    public async Task<ActionResult<RestaurantDto>> GetRestaurantById([FromRoute] int restaurantId, CancellationToken cancellationToken)
+    public async Task<ActionResult<RestaurantDetailsDto>> GetRestaurantById([FromRoute] int restaurantId, CancellationToken cancellationToken)
     {
        var restaurant = await _mediator.Send(new GetRestaurantByIdQuery(restaurantId), cancellationToken);
        return Ok(restaurant);
@@ -80,7 +81,7 @@ public class RestaurantController : ControllerBase
     
     [HttpPost]
     [Authorize(Roles = $"{Roles.Owner},{Roles.Admin}", Policy = PolicyNames.HasAllowedAgeRange)]
-    [ProducesResponseType(typeof(RestaurantDto), StatusCodes.Status201Created)]
+    [ProducesResponseType(StatusCodes.Status201Created)]
     [ProducesResponseType(typeof(ValidationProblemDetails), StatusCodes.Status400BadRequest)]
     public async Task<IActionResult> CreateRestaurant([FromBody] CreateRestaurantRequest request, 
                                                                  CancellationToken cancellationToken)
@@ -88,13 +89,10 @@ public class RestaurantController : ControllerBase
         var command = _mapper.Map<CreateRestaurantCommand>(request);
         int restaurantId = await _mediator.Send(command, cancellationToken);
         
-        var response = _mapper.Map<RestaurantDto>(command);
-        response.Id = restaurantId;
-        
         return CreatedAtAction(
             nameof(GetRestaurantById), 
             new {restaurantId}, 
-            response
+            null
         );
     }
 

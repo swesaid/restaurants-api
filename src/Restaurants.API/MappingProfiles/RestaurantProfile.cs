@@ -11,7 +11,6 @@ public class RestaurantProfile : Profile
     public RestaurantProfile()
     {
         CreateMap<CreateRestaurantRequest, CreateRestaurantCommand>();
-        CreateMap<CreateRestaurantCommand, RestaurantDto>();
         CreateMap<UpdateRestaurantRequest, UpdateRestaurantCommand>();
     }
 }

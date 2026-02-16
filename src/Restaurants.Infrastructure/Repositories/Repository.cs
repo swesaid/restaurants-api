@@ -78,11 +78,6 @@ internal class Repository<T> : IRepository<T> where T : class, IEntity
                                        bool track = true, 
                                        CancellationToken cancellationToken = default)
     {
-        if (include is null && !track)
-        {
-            return await _dbSet.FindAsync(id, cancellationToken);
-        }
-        
         var query = _dbSet.AsQueryable();
         
         if (!track)
@@ -95,7 +90,7 @@ internal class Repository<T> : IRepository<T> where T : class, IEntity
             query = include(query);
         }   
         
-        return await query.FirstOrDefaultAsync(e=> e.Id == id, cancellationToken);
+        return await query.SingleOrDefaultAsync(e=> e.Id == id, cancellationToken);
     }
 
     public async Task AddAsync(T entity, CancellationToken cancellationToken = default)
