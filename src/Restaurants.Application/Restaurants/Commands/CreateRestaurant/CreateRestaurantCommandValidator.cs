@@ -1,34 +1,26 @@
-using System.Collections.Immutable;
 using FluentValidation;
 using Restaurants.Domain.Constants;
+using Restaurants.Domain.Entities;
+using Restaurants.Domain.Repositories;
 
 namespace Restaurants.Application.Restaurants.Commands.CreateRestaurant;
 
 public class CreateRestaurantCommandValidator : AbstractValidator<CreateRestaurantCommand>
 {
-    private static readonly ImmutableHashSet<string> ValidCategories = ImmutableHashSet.Create
-    (
-        "Italian",
-        "Mexican",
-        "Japanese",
-        "Thai",
-        "Vietnamese",
-        "Chinese",
-        "Indian",
-        "French",
-        "Turkish",
-        "Slavic",
-        "Casual"
-    );
-    
-    public CreateRestaurantCommandValidator()
+    public CreateRestaurantCommandValidator(IRepository<Category> categoryRepository)
     {
         RuleFor(command => command.Name)
             .Length(DomainConstants.RestaurantNameMinLength, DomainConstants.RestaurantNameMaxLength);
 
-        RuleFor(command => command.Category)
-            .Must(ValidCategories.Contains)
-            .WithMessage("Invalid category. Please choose from the valid categories.");
+        RuleFor(command => command.CategoryId)
+            .Cascade(CascadeMode.Stop)
+            .GreaterThan(0)
+            .MustAsync(async (id, cancellationToken) => 
+            {
+                bool exists = await categoryRepository.ExistsAsync(id, cancellationToken);
+                return exists;
+            })
+            .WithMessage("The Category with id {PropertyValue} does not exist.");
 
         RuleFor(command => command.ContactEmail)
             .EmailAddress()
@@ -41,6 +33,5 @@ public class CreateRestaurantCommandValidator : AbstractValidator<CreateRestaura
                 .WithMessage("Please provide a valid postal code.")
                 .When(command => !string.IsNullOrWhiteSpace(command.Address!.PostalCode));
         });
-
     }
 }
