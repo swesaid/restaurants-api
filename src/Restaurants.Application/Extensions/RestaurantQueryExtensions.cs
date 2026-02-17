@@ -41,15 +41,6 @@ public static class RestaurantQueryExtensions
 
     public static IQueryable<Restaurant> Sort(this IQueryable<Restaurant> query, string sortBy, string sortOrder)
     {
-        if (string.IsNullOrWhiteSpace(sortBy) || !Selectors.TryGetValue(sortBy, out var selector))
-        {
-            return query.OrderBy(r => r.Id);
-        }
-
-        if (sortOrder.Equals("desc", StringComparison.OrdinalIgnoreCase))
-        {
-            return query.OrderByDescending(selector);
-        }
-        return query.OrderBy(selector);
+        return query.ApplySorting(sortBy, sortOrder, Selectors, d => d.Id);
     }
 }

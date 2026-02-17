@@ -3,6 +3,7 @@ using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Restaurants.API.Models;
+using Restaurants.Application.Common.Models;
 using Restaurants.Application.Dishes.Commands.CreateDishForRestaurant;
 using Restaurants.Application.Dishes.Commands.DeleteAllDishesOfRestaurant;
 using Restaurants.Application.Dishes.Commands.DeleteDishOfRestaurant;
@@ -30,21 +31,25 @@ public class DishController : ControllerBase
     }
 
     /// <summary>
-    /// Retrieves all dishes for a specific restaurant.
+    /// Retrieves a paged list of dishes for a specific restaurant.
     /// </summary>
     /// <param name="restaurantId">The unique identifier of the restaurant.</param>
+    /// <param name="queryParameters">Parameters for pagination, sorting, and searching the dishes.</param>
     /// <param name="cancellationToken">Token to observe while waiting for the request to complete.</param>
-    /// <returns>A list of dishes belonging to the restaurant.</returns>
+    /// <returns>A paged collection of dishes belonging to the specified restaurant.</returns>
+    /// <response code="200">Returns the requested page of dishes.</response>
+    /// <response code="404">If the restaurant with the given ID does not exist.</response>
     
     [HttpGet]
     [AllowAnonymous]
-    [ProducesResponseType(typeof(IEnumerable<DishDto>), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(PagedResult<DishDto>), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     
-    public async Task<ActionResult<IEnumerable<DishDto>>> GetAllDishesOfRestaurant([FromRoute] int restaurantId, 
+    public async Task<ActionResult<PagedResult<DishDto>>> GetAllDishesOfRestaurant([FromRoute] int restaurantId, 
+                                                                                   [FromQuery] QueryParameters queryParameters,
                                                                                                CancellationToken cancellationToken)
     {
-        var dishes = await _mediator.Send(new GetAllDishesOfRestaurantQuery(restaurantId), cancellationToken);
+        var dishes = await _mediator.Send(new GetAllDishesOfRestaurantQuery(restaurantId, queryParameters), cancellationToken);
         return Ok(dishes);
     }
     
