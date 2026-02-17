@@ -3,6 +3,7 @@ using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Restaurants.API.Models;
+using Restaurants.Application.Common.Models;
 using Restaurants.Application.Restaurants.Commands.CreateRestaurant;
 using Restaurants.Application.Restaurants.Commands.DeleteRestaurant;
 using Restaurants.Application.Restaurants.Commands.UpdateRestaurant;
@@ -36,13 +37,14 @@ public class RestaurantController : ControllerBase
     /// <param name="cancellationToken">Token to observe while waiting for the request to complete.</param>`
     /// <returns>A list of restaurants.</returns>
     /// <response code="200">Returns the list of all restaurants</response>
+    
     [HttpGet]
     [AllowAnonymous]
-    [ProducesResponseType(typeof(IEnumerable<RestaurantDto>), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(PagedResult<RestaurantDto>), StatusCodes.Status200OK)]
     
-    public async Task<ActionResult<IEnumerable<RestaurantDto>>> GetAllRestaurants([FromQuery] RestaurantQueryParameters queryParameters, CancellationToken cancellationToken)
+    public async Task<ActionResult<PagedResult<RestaurantDto>>> GetAllRestaurants([FromQuery] RestaurantQueryParameters queryParameters, CancellationToken cancellationToken)
     {
-        var restaurants = await _mediator.Send(new GetAllRestaurantsQuery(), cancellationToken);
+        var restaurants = await _mediator.Send(new GetAllRestaurantsQuery(queryParameters), cancellationToken);
         return Ok(restaurants);
     }
     
