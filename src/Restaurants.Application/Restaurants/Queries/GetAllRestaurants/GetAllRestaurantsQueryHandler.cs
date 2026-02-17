@@ -42,16 +42,14 @@ public class GetAllRestaurantsQueryHandler : IRequestHandler<GetAllRestaurantsQu
                                              .Filter(request.Parameters)
                                              .Search(request.Parameters.Search);
         
-        int totalCount = await baseQuery.CountAsync(cancellationToken);
-        var totalPages = (int)Math.Ceiling((double)totalCount / request.Parameters.PageSize);
+        int restaurantsCount = await baseQuery.CountAsync(cancellationToken);
         
-        var sortedQuery = baseQuery.Sort(request.Parameters.SortBy, request.Parameters.SortOrder);
-                                                
-        var restaurants =  await sortedQuery.Skip(request.Parameters.PageSize * (request.Parameters.Page - 1))
-                                            .Take(request.Parameters.PageSize)
-                                            .ProjectTo<RestaurantDto>(_mapper.ConfigurationProvider)
-                                            .ToListAsync(cancellationToken);
+        var restaurantDtos =  await baseQuery.Sort(request.Parameters.SortBy, request.Parameters.SortOrder)
+                                             .Skip(request.Parameters.PageSize * (request.Parameters.Page - 1))
+                                             .Take(request.Parameters.PageSize)
+                                             .ProjectTo<RestaurantDto>(_mapper.ConfigurationProvider)
+                                             .ToListAsync(cancellationToken);
         
-        return new PagedResult<RestaurantDto>(restaurants, request.Parameters.Page, request.Parameters.PageSize, totalPages, totalCount);
+        return new PagedResult<RestaurantDto>(restaurantDtos, request.Parameters.Page, request.Parameters.PageSize, restaurantsCount);
     }
 }

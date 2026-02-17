@@ -31,12 +31,12 @@ public class RestaurantController : ControllerBase
     }
 
     /// <summary>
-    /// Retrieves all restaurants.
+    /// Retrieves a paged list of restaurants with optional filtering and sorting.
     /// </summary>
-    /// <param name="queryParameters"></param>
+    /// <param name="queryParameters">Parameters for pagination, filtering (by category, delivery), sorting, and searching.</param>
     /// <param name="cancellationToken">Token to observe while waiting for the request to complete.</param>`
-    /// <returns>A list of restaurants.</returns>
-    /// <response code="200">Returns the list of all restaurants</response>
+    /// <returns>A paged collection of restaurants.</returns>
+    /// <response code="200">Returns the requested page of restaurants.</response>
     
     [HttpGet]
     [AllowAnonymous]
@@ -61,7 +61,7 @@ public class RestaurantController : ControllerBase
     [AllowAnonymous]
     [ProducesResponseType(typeof(RestaurantDetailsDto), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
-    public async Task<ActionResult<RestaurantDetailsDto>> GetRestaurantById([FromRoute] int restaurantId, CancellationToken cancellationToken)
+    public async Task<ActionResult<RestaurantDetailsDto>> GetRestaurantDetails([FromRoute] int restaurantId, CancellationToken cancellationToken)
     {
        var restaurant = await _mediator.Send(new GetRestaurantByIdQuery(restaurantId), cancellationToken);
        return Ok(restaurant);
@@ -92,7 +92,7 @@ public class RestaurantController : ControllerBase
         int restaurantId = await _mediator.Send(command, cancellationToken);
         
         return CreatedAtAction(
-            nameof(GetRestaurantById), 
+            nameof(GetRestaurantDetails), 
             new {restaurantId}, 
             null
         );
