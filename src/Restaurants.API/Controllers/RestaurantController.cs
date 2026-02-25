@@ -10,6 +10,7 @@ using Restaurants.Application.Restaurants.Commands.UpdateRestaurant;
 using Restaurants.Application.Restaurants.DTO;
 using Restaurants.Application.Restaurants.Queries.GetAllRestaurants;
 using Restaurants.Application.Restaurants.Queries.GetRestaurantById;
+using Restaurants.Application.Users;
 using Restaurants.Domain.Constants;
 using Restaurants.Infrastructure.Constants;
 
@@ -23,11 +24,15 @@ public class RestaurantController : ControllerBase
 {
     private readonly IMediator _mediator;
     private readonly IMapper _mapper;
+    private readonly IUserContext _userContext;
 
-    public RestaurantController(IMediator mediator, IMapper mapper)
+    public RestaurantController(IMediator mediator, 
+                                IMapper mapper, 
+                                IUserContext userContext)
     {
         _mediator = mediator;
         _mapper = mapper;
+        _userContext = userContext;
     }
 
     /// <summary>
@@ -89,6 +94,8 @@ public class RestaurantController : ControllerBase
                                                                  CancellationToken cancellationToken)
     {
         var command = _mapper.Map<CreateRestaurantCommand>(request);
+        command.OwnerId = _userContext.UserId!.Value;
+        
         int restaurantId = await _mediator.Send(command, cancellationToken);
         
         return CreatedAtAction(

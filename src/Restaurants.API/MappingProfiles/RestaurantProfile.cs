@@ -9,7 +9,10 @@ public class RestaurantProfile : Profile
 {
     public RestaurantProfile()
     {
-        CreateMap<CreateRestaurantRequest, CreateRestaurantCommand>();
-        CreateMap<UpdateRestaurantRequest, UpdateRestaurantCommand>();
+        CreateMap<CreateRestaurantRequest, CreateRestaurantCommand>()
+            .ForMember(dest => dest.OwnerId, opt => opt.Ignore());
+        
+        CreateMap<UpdateRestaurantRequest, UpdateRestaurantCommand>()
+            .ForMember(dest => dest.Id, opt => opt.Ignore());
     }
 }

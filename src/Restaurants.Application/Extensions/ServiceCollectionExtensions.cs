@@ -16,6 +16,7 @@ public static class ServiceCollectionExtensions
         {
             cfg.RegisterServicesFromAssembly(applicationAssembly);
             cfg.AddOpenBehavior(typeof(LoggingBehavior<,>));
+            cfg.AddOpenBehavior(typeof(ValidationBehavior<,>));
         });
         
         services.AddValidatorsFromAssembly(applicationAssembly);

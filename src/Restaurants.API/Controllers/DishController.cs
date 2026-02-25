@@ -101,14 +101,11 @@ public class DishController : ControllerBase
         command.RestaurantId = restaurantId;
         
         int createdDishId = await _mediator.Send(command, cancellationToken);
-        
-        var response = _mapper.Map<DishDto>(command);
-        response.Id = createdDishId;
 
         return CreatedAtAction(
             nameof(GetDishOfRestaurant), 
-            new {restaurantId, dishId = createdDishId}, 
-            response
+            new {restaurantId, dishId = createdDishId},
+            null
         );
     }
     

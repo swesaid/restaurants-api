@@ -8,6 +8,9 @@ public class UpdateCurrentUserCommandValidator : AbstractValidator<UpdateCurrent
 {
     public UpdateCurrentUserCommandValidator()
     {
+        RuleFor(command => command.UserId)
+            .GreaterThanOrEqualTo(1);
+        
         RuleFor(command => command.DateOfBirth)
             .Must(date => date!.Value.IsWithinAgeRange(DomainConstants.UserMinAge, DomainConstants.UserMaxAge))
             .WithMessage($"You must be at least {DomainConstants.UserMinAge} years old and not older than {DomainConstants.UserMaxAge}.")

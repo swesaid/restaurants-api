@@ -3,6 +3,7 @@ using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Restaurants.API.Models;
+using Restaurants.Application.Users;
 using Restaurants.Application.Users.Commands.UpdateCurrentUser;
 
 namespace Restaurants.API.Controllers;
@@ -14,11 +15,15 @@ public class IdentityController : ControllerBase
 {
     private readonly IMediator _mediator;
     private readonly IMapper _mapper;
+    private readonly IUserContext _userContext;
 
-    public IdentityController(IMediator mediator, IMapper mapper)
+    public IdentityController(IMediator mediator, 
+                              IMapper mapper, 
+                              IUserContext userContext)
     {
         _mediator = mediator;
         _mapper = mapper;
+        _userContext = userContext;
     }
 
     /// <summary>
@@ -40,6 +45,7 @@ public class IdentityController : ControllerBase
     public async Task<IActionResult> UpdateMyDetails(UpdateCurrentUserRequest request, CancellationToken cancellationToken)
     {
         var command = _mapper.Map<UpdateCurrentUserCommand>(request);
+        command.UserId = _userContext.UserId!.Value;
         
         await _mediator.Send(command, cancellationToken);
         return NoContent();

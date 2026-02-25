@@ -26,7 +26,7 @@ public class RestaurantUserClaimsPrincipalFactory : UserClaimsPrincipalFactory<U
 
         if (user.DateOfBirth is not null)
         {
-            id.AddClaim(new Claim(AppClaimTypes.DateOfBirth, user.DateOfBirth.Value.ToString("yyyy-MM-dd")));
+            id.AddClaim(new Claim(AppClaimTypes.DateOfBirth, user.DateOfBirth.Value.ToString(AppClaimTypes.DateOfBirthFormat)));
         }
 
         return new ClaimsPrincipal(id);

@@ -41,10 +41,10 @@ internal class UserContext : IUserContext
             var dateOfBirthClaim = User?.FindFirstValue(AppClaimTypes.DateOfBirth);
 
             if (DateOnly.TryParseExact(dateOfBirthClaim, 
-                                         AppClaimTypes.DateOfBirthFormat, 
-                                         CultureInfo.InvariantCulture,
-                                         DateTimeStyles.None, 
-                                         out var dateOfBirth))
+                                       AppClaimTypes.DateOfBirthFormat, 
+                                       CultureInfo.InvariantCulture,
+                                       DateTimeStyles.None, 
+                                       out var dateOfBirth))
             {
                 return dateOfBirth;
             }

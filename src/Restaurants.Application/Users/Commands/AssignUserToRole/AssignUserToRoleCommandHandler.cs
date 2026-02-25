@@ -1,11 +1,8 @@
-using AutoMapper;
-using FluentValidation;
 using MediatR;
 using Microsoft.Extensions.Logging;
 using Restaurants.Application.Users.DTO;
 using Restaurants.Domain.Exceptions;
 using Restaurants.Domain.Repositories;
-using ValidationException = Restaurants.Domain.Exceptions.ValidationException;
 
 namespace Restaurants.Application.Users.Commands.AssignUserToRole;
 
@@ -13,28 +10,17 @@ public class AssignUserToRoleCommandHandler : IRequestHandler<AssignUserToRoleCo
 {
     private readonly IUserRepository _userRepository;
     private readonly ILogger<AssignUserToRoleCommandHandler> _logger;
-    private readonly IValidator<AssignUserToRoleCommand> _validator;
 
-    public AssignUserToRoleCommandHandler(IUserRepository userRepository, 
-                                          IMapper mapper, 
-                                          ILogger<AssignUserToRoleCommandHandler> logger, 
-                                          IValidator<AssignUserToRoleCommand> validator)
+    public AssignUserToRoleCommandHandler(IUserRepository userRepository,
+                                          ILogger<AssignUserToRoleCommandHandler> logger)
     {
         _userRepository = userRepository;
         _logger = logger;
-        _validator = validator;
     }
 
     public async Task<AssignUserToRoleDto> Handle(AssignUserToRoleCommand request, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(request);
-        
-        var validationResult = await _validator.ValidateAsync(request, cancellationToken);
-
-        if (!validationResult.IsValid)
-        {
-            throw new ValidationException(validationResult.Errors);
-        }
         
         var user = await _userRepository.GetByIdAsync(request.UserId);
         
