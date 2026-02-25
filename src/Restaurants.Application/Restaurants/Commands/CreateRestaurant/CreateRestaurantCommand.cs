@@ -13,4 +13,6 @@ public class CreateRestaurantCommand : IRequest<int>
     public AddressDto? Address { get; set; }   
     
     public int CategoryId { get; set; }
+    
+    public int OwnerId { get; set; }
 }

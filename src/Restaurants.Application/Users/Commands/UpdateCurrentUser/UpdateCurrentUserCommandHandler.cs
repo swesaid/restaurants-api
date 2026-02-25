@@ -1,58 +1,35 @@
 using AutoMapper;
-using FluentValidation;
 using MediatR;
 using Microsoft.Extensions.Logging;
 using Restaurants.Domain.Exceptions;
-using Restaurants.Domain.Exceptions.Security;
 using Restaurants.Domain.Repositories;
-using ValidationException = Restaurants.Domain.Exceptions.ValidationException;
 
 namespace Restaurants.Application.Users.Commands.UpdateCurrentUser;
 
 public class UpdateCurrentUserCommandHandler : IRequestHandler<UpdateCurrentUserCommand>
 {
-    private readonly IUserContext _userContext;
     private readonly IUserRepository _userRepository;
     private readonly IMapper _mapper;
     private readonly ILogger<UpdateCurrentUserCommandHandler> _logger;
-    private readonly IValidator<UpdateCurrentUserCommand> _validator;
 
-    public UpdateCurrentUserCommandHandler(IUserContext userContext, 
-                                           IUserRepository userRepository, 
+    public UpdateCurrentUserCommandHandler(IUserRepository userRepository, 
                                            IMapper mapper, 
-                                           ILogger<UpdateCurrentUserCommandHandler> logger, 
-                                           IValidator<UpdateCurrentUserCommand> validator)
+                                           ILogger<UpdateCurrentUserCommandHandler> logger)
     {
-        _userContext = userContext;
         _userRepository = userRepository;
         _mapper = mapper;
         _logger = logger;
-        _validator = validator;
     }
 
     public async Task Handle(UpdateCurrentUserCommand request, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(request);
         
-        var validationResult = await _validator.ValidateAsync(request, cancellationToken);
-
-        if (!validationResult.IsValid)
-        {
-            throw new ValidationException(validationResult.Errors);
-        }
-
-        var userId = _userContext.UserId;
-
-        if (userId is null)
-        {
-            throw new UnauthenticatedException();
-        }
-        
-        var user = await _userRepository.GetByIdAsync(userId.Value);
+        var user = await _userRepository.GetByIdAsync(request.UserId);
 
         if (user is null)
         {
-            throw new UserNotFoundException(userId.Value);
+            throw new UserNotFoundException(request.UserId);
         }
         
         _mapper.Map(request, user);
@@ -64,6 +41,6 @@ public class UpdateCurrentUserCommandHandler : IRequestHandler<UpdateCurrentUser
             throw new IdentityValidationException("Failed to update user", updateResult.Errors);
         }
         
-        _logger.LogInformation("User with id = {UserId} has been updated", userId);
+        _logger.LogInformation("User with id = {UserId} has been updated", request.UserId);
     }
 }

@@ -1,5 +1,4 @@
 using AutoMapper;
-using FluentValidation;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
@@ -7,7 +6,6 @@ using Restaurants.Application.Restaurants;
 using Restaurants.Domain.Exceptions;
 using Restaurants.Domain.Exceptions.Security;
 using Restaurants.Domain.Repositories;
-using ValidationException = Restaurants.Domain.Exceptions.ValidationException;
 
 namespace Restaurants.Application.Dishes.Commands.UpdateDishOfRestaurant;
 
@@ -15,19 +13,16 @@ public class UpdateDishOfRestaurantCommandHandler : IRequestHandler<UpdateDishOf
 {
     private readonly IDishRepository _dishRepository;
     private readonly IMapper _mapper;
-    private readonly IValidator<UpdateDishOfRestaurantCommand> _validator;
     private readonly ILogger<UpdateDishOfRestaurantCommandHandler> _logger;
     private readonly IRestaurantAuthorizationService _authorizationService;
 
     public UpdateDishOfRestaurantCommandHandler(IDishRepository dishRepository, 
-                                                IMapper mapper, 
-                                                IValidator<UpdateDishOfRestaurantCommand> validator, 
+                                                IMapper mapper,
                                                 ILogger<UpdateDishOfRestaurantCommandHandler> logger, 
                                                 IRestaurantAuthorizationService authorizationService)
     {
         _dishRepository = dishRepository;
         _mapper = mapper;
-        _validator = validator;
         _logger = logger;
         _authorizationService = authorizationService;
     }
@@ -35,14 +30,7 @@ public class UpdateDishOfRestaurantCommandHandler : IRequestHandler<UpdateDishOf
     public async Task Handle(UpdateDishOfRestaurantCommand request, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(request);
-
-        var validationResult = await _validator.ValidateAsync(request, cancellationToken);
-
-        if (!validationResult.IsValid)
-        {
-            throw new ValidationException(validationResult.Errors);
-        }
-
+        
         var dish = await _dishRepository.GetByIdAsync(id: request.Id, 
                                                       include: q => q.Include(d => d.Restaurant),
                                                       track: true, 

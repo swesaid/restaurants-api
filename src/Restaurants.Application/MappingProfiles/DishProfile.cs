@@ -11,7 +11,13 @@ public class DishProfile : Profile
     public DishProfile()
     {
         CreateMap<Dish, DishDto>();
-        CreateMap<CreateDishForRestaurantCommand, Dish>();
-        CreateMap<UpdateDishOfRestaurantCommand, Dish>();
+        
+        CreateMap<CreateDishForRestaurantCommand, Dish>()
+            .ForMember(dest => dest.Id, opt => opt.Ignore())
+            .ForMember(dest => dest.Restaurant, opt => opt.Ignore());
+
+        CreateMap<UpdateDishOfRestaurantCommand, Dish>()
+            .ForMember(dest => dest.Id, opt => opt.Ignore())
+            .ForMember(dest => dest.Restaurant, opt => opt.Ignore());
     }
 }

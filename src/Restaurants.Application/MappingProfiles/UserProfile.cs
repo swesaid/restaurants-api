@@ -8,6 +8,7 @@ public class UserProfile : Profile
 {
     public UserProfile()
     {
-        CreateMap<UpdateCurrentUserCommand, User>();
+        CreateMap<UpdateCurrentUserCommand, User>(MemberList.Source)
+            .ForMember(dest => dest.Id, opt => opt.MapFrom(src => src.UserId));
     }
 }

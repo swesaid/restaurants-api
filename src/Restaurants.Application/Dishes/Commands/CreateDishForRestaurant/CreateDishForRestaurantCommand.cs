@@ -1,4 +1,3 @@
-using System.Text.Json.Serialization;
 using MediatR;
 
 namespace Restaurants.Application.Dishes.Commands.CreateDishForRestaurant;
@@ -10,6 +9,5 @@ public class CreateDishForRestaurantCommand : IRequest<int>
     public decimal Price { get; set; }  
     public int? KiloCalories { get; set; }
     
-    [JsonIgnore]
     public int RestaurantId { get; set; }
 }
