@@ -10,9 +10,10 @@ public class CreateRestaurantCommandValidator : AbstractValidator<CreateRestaura
     public CreateRestaurantCommandValidator(IRepository<Category> categoryRepository)
     {
         //TODO: Enforce better Name check for restaurants
-        
+
         RuleFor(command => command.Name)
-            .Length(DomainConstants.RestaurantNameMinLength, DomainConstants.RestaurantNameMaxLength);
+            .Length(DomainConstants.RestaurantNameMinLength, DomainConstants.RestaurantNameMaxLength)
+            .WithMessage($"Restaurant name must be between {DomainConstants.RestaurantNameMinLength} and {DomainConstants.RestaurantNameMaxLength}");
 
         RuleFor(command => command.CategoryId)
             .Cascade(CascadeMode.Stop)

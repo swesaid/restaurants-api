@@ -17,7 +17,10 @@ app.UseAuthentication();
 
 app.RegisterPlumbingMiddlewares();
 
-await app.SeedDatabaseAsync();
+if (app.Environment.EnvironmentName != "Testing")
+{
+   await app.SeedDatabaseAsync();
+}
 
 app.UseAuthorization();
 
@@ -28,3 +31,5 @@ app.MapGroup("api/identity")
 app.MapControllers();
 
 await app.RunAsync();
+
+public partial class Program { }

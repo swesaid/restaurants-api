@@ -10,7 +10,7 @@ public static class RestaurantQueryExtensions
     {
         ["Name"] = r => r.Name,
         ["City"] = r => r.Address != null ? r.Address.City : null,
-        ["Category"] = r => r.CategoryId
+        ["Category"] = r => r.Category != null ? r.Category.Name : null
     };
     
     public static IQueryable<Restaurant> Filter(this IQueryable<Restaurant> query, RestaurantQueryParameters queryParameters)

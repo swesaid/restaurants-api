@@ -24,6 +24,7 @@ public class UpdateRestaurantCommandValidator : AbstractValidator<UpdateRestaura
             .WithMessage("The Category with id {PropertyValue} does not exist.");
         
         RuleFor(command => command.Name)
-            .Length(DomainConstants.RestaurantNameMinLength, DomainConstants.RestaurantNameMaxLength);
+            .Length(DomainConstants.RestaurantNameMinLength, DomainConstants.RestaurantNameMaxLength)
+            .WithMessage($"Restaurant name must be between {DomainConstants.RestaurantNameMinLength} and {DomainConstants.RestaurantNameMaxLength}");
     }
 }
