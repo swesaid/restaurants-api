@@ -4,7 +4,6 @@ using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
-using Microsoft.VisualStudio.TestPlatform.TestHost;
 using Restaurants.Infrastructure.Persistence;
 using Testcontainers.MsSql;
 
@@ -13,8 +12,8 @@ namespace Restaurants.IntegrationTests.Configurations;
 public class CustomApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
 {
     public MsSqlContainer DbContainer { get; } = new MsSqlBuilder("mcr.microsoft.com/mssql/server:2022-latest")        
-        .WithPassword("StrongPassword123!")
-        .Build();
+                                                        .WithPassword("StrongPassword123!")
+                                                        .Build();
     
     public async Task InitializeAsync()
     {

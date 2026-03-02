@@ -16,8 +16,10 @@ public class CreateDishForRestaurantCommandValidator : AbstractValidator<CreateD
             .WithMessage("KiloCalories must be positive.");
 
         RuleFor(command => command.Name)
+            .Cascade(CascadeMode.Stop)
             .NotEmpty()
-            .Length(DomainConstants.DishNameMinLength, DomainConstants.DishNameMaxLength);
+            .Length(DomainConstants.DishNameMinLength, DomainConstants.DishNameMaxLength)
+            .WithMessage("Dish name must be between {1} and {2}.");
 
         RuleFor(command => command.RestaurantId)
             .GreaterThan(0)
