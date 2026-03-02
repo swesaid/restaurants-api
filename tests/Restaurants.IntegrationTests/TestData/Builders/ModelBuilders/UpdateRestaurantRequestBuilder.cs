@@ -2,7 +2,7 @@ using Restaurants.API.Models;
 
 namespace Restaurants.IntegrationTests.TestData.Builders.ModelBuilders;
 
-public class UpdateRestaurantRequestBuilder
+internal class UpdateRestaurantRequestBuilder
 {
     private readonly UpdateRestaurantRequest _request = new()
     {
@@ -11,17 +11,17 @@ public class UpdateRestaurantRequestBuilder
         CategoryId = TestConstants.ValidId,
     };
 
-    public UpdateRestaurantRequestBuilder WithName(string name)
+    internal UpdateRestaurantRequestBuilder WithName(string name)
     {
         _request.Name = name;
         return this;
     }
 
-    public UpdateRestaurantRequestBuilder WithCategoryId(int categoryId)
+    internal UpdateRestaurantRequestBuilder WithCategoryId(int categoryId)
     {
         _request.CategoryId = categoryId;
         return this;
     }
     
-    public UpdateRestaurantRequest Build() => _request;
+    internal UpdateRestaurantRequest Build() => _request;
 }

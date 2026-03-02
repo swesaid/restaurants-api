@@ -48,7 +48,8 @@ internal class RestaurantBuilder
             { 
                 Name = $"Default Dish {i}", 
                 Description = $"Description {i}", 
-                Price = 10.00m 
+                Price = i + i,
+                KiloCalories = 350
             });
         }
         return this;
