@@ -25,6 +25,7 @@ public class GetAllCategoriesQueryHandler : IRequestHandler<GetAllCategoriesQuer
         ArgumentNullException.ThrowIfNull(request);
         
         return await _categoryRepository.GetQueryable()
+                                        .OrderBy(x => x.Name)
                                         .ProjectTo<CategoryDto>(_mapper.ConfigurationProvider)
                                         .ToListAsync(cancellationToken);
     }
