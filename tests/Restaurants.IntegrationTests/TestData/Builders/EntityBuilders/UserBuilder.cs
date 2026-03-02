@@ -8,7 +8,9 @@ internal class UserBuilder
     {
         UserName = "default@test.com",
         Email = "default@test.com",
-        EmailConfirmed = true
+        EmailConfirmed = true,
+        SecurityStamp = Guid.NewGuid().ToString(),
+        ConcurrencyStamp = Guid.NewGuid().ToString()
     };
     
     internal UserBuilder WithId(int id)
@@ -20,7 +22,10 @@ internal class UserBuilder
     internal UserBuilder WithEmail(string email)
     {
         _user.Email = email;
+        _user.NormalizedEmail = email.ToUpper();
         _user.UserName = email;
+        _user.NormalizedUserName = email.ToUpper();
+        
         return this;
     }
     
