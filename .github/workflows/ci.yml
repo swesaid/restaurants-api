@@ -21,7 +21,7 @@ jobs:
           dotnet-version: 8.0.x
       - run: dotnet restore Restaurants.sln
       - run: dotnet build Restaurants.sln --no-restore --configuration Release
-      - run: dotnet test Restaurants.Tests/Restaurants.Tests.csproj --no-build --configuration Release
+      - run: dotnet test tests/Restaurants.Tests/Restaurants.Tests.csproj --no-build --configuration Release
 
   integration-tests:
     name: Integration Tests
@@ -52,4 +52,4 @@ jobs:
           dotnet-version: 8.0.x
       - run: dotnet restore Restaurants.sln
       - run: dotnet build Restaurants.sln --no-restore --configuration Release
-      - run: dotnet test Restaurants.IntegrationTests/Restaurants.IntegrationTests.csproj --no-build --configuration Release
+      - run: dotnet test tests/Restaurants.IntegrationTests/Restaurants.IntegrationTests.csproj --no-build --configuration Release
