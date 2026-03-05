@@ -22,18 +22,20 @@ internal class RestaurantAuthorizationService : IRestaurantAuthorizationService
     {
         ArgumentNullException.ThrowIfNull(restaurant);
 
-        _logger.LogInformation("Authorizing User with id = {UserId} for access to Restaurant with id = {RestaurantId}", 
-                                _userContext.UserId, 
-                                restaurant.Id);   
+        if (!_userContext.IsAuthenticated || !_userContext.UserId.HasValue)
+        {
+            _logger.LogAuthorizationServiceFailure(nameof(RestaurantAuthorizationService));
+            return false;
+        }
 
+        _logger.LogAuthorizationAttempt(nameof(RestaurantAuthorizationService), _userContext.UserId.Value, restaurant.Id);
+        
         if (_userContext.IsInRole(Roles.Admin) || restaurant.OwnerId == _userContext.UserId)
         {
             return true;
         }
         
-        _logger.LogWarning("Authorization failed: User with id = {UserId} is not the owner of Restaurant with id = {RestaurantId}", 
-                            _userContext.UserId, 
-                            restaurant.Id);
+        _logger.LogAuthorizationServiceFailure(nameof(RestaurantAuthorizationService), _userContext.UserId.Value, restaurant.Id);
         return false;
     }
 }
