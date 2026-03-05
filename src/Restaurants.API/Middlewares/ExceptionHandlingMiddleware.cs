@@ -1,5 +1,6 @@
 using System.Text.Json;
 using Microsoft.AspNetCore.Mvc;
+using Restaurants.API.Logging;
 using Restaurants.Domain.Exceptions;
 using Restaurants.Domain.Exceptions.Security;
 
@@ -25,7 +26,7 @@ internal class ExceptionHandlingMiddleware
         }
         catch (OperationCanceledException ex)
         {
-            _logger.LogInformation(ex, "Request was cancelled by the user: {Message}", ex.Message);
+            _logger.LogCancelledRequest(ex);
 
             context.Response.StatusCode = 499; 
         }
@@ -51,11 +52,11 @@ internal class ExceptionHandlingMiddleware
 
         if (statusCode >= StatusCodes.Status500InternalServerError)
         {
-            _logger.LogError(exception, "Server Error: {Message}", exception.Message);
+            _logger.LogServerError(exception, statusCode);
         }
         else
         {
-            _logger.LogWarning("Client Error ({StatusCode}): {Message}", statusCode, exception.Message);
+            _logger.LogClientError(exception, statusCode);
         }
         
         context.Response.ContentType = "application/problem+json";

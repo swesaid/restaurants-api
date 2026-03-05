@@ -2,34 +2,53 @@ using Restaurants.API.Extensions;
 using Restaurants.Application.Extensions;
 using Restaurants.Domain.Entities;
 using Restaurants.Infrastructure.Extensions;
+using Serilog;
 
-var builder = WebApplication.CreateBuilder(args);
+Log.Logger = new LoggerConfiguration()
+   .WriteTo.Console()
+   .CreateBootstrapLogger();
 
-builder.ConfigureLogging();
-
-builder.Services.AddPresentation();
-builder.Services.AddApplication();
-builder.Services.AddInfrastructure(builder.Configuration);
-
-var app = builder.Build();
-
-app.UseAuthentication();
-
-app.RegisterPlumbingMiddlewares();
-
-if (app.Environment.EnvironmentName != "Testing")
+try
 {
-   await app.SeedDatabaseAsync();
+   Log.Information("Starting up the Restaurants API...");
+   
+   var builder = WebApplication.CreateBuilder(args);
+
+   builder.ConfigureLogging();
+
+   builder.Services.AddPresentation();
+   builder.Services.AddApplication();
+   builder.Services.AddInfrastructure(builder.Configuration);
+
+   var app = builder.Build();
+
+   app.UseAuthentication();
+
+   app.RegisterPlumbingMiddlewares();
+
+   if (app.Environment.EnvironmentName != "Testing")
+   {
+      await app.SeedDatabaseAsync();
+   }
+
+   app.UseAuthorization();
+
+   app.MapGroup("api/identity")
+      .WithTags("Identity")
+      .MapIdentityApi<User>();
+
+   app.MapControllers();
+
+   await app.RunAsync();
+   
 }
-
-app.UseAuthorization();
-
-app.MapGroup("api/identity")
-   .WithTags("Identity")
-   .MapIdentityApi<User>();
-
-app.MapControllers();
-
-await app.RunAsync();
+catch (Exception ex)
+{
+   Log.Fatal(ex, "Application startup failed.");
+}
+finally
+{
+   await Log.CloseAndFlushAsync();
+}
 
 public partial class Program { }
