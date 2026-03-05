@@ -41,9 +41,8 @@ public class DeleteRestaurantCommandHandler : IRequestHandler<DeleteRestaurantCo
         }
         
         _restaurantRepository.Delete(restaurant);
-        
-        _logger.LogInformation("Deleted Restaurant with id = {Id}", request.Id);
-        
         await _restaurantRepository.SaveChangesAsync(cancellationToken);
+        
+        _logger.LogRestaurantDeletion(request.Id);
     }
 }

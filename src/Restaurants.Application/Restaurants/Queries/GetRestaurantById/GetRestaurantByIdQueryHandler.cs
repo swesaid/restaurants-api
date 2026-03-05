@@ -1,7 +1,6 @@
 using AutoMapper;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.Logging;
 using Restaurants.Application.Restaurants.DTO;
 using Restaurants.Domain.Entities;
 using Restaurants.Domain.Exceptions;
@@ -13,15 +12,12 @@ public class GetRestaurantByIdQueryHandler : IRequestHandler<GetRestaurantByIdQu
 {
     private readonly IRepository<Restaurant> _restaurantRepository;
     private readonly IMapper _mapper;
-    private readonly ILogger<GetRestaurantByIdQueryHandler> _logger;
-
+    
     public GetRestaurantByIdQueryHandler(IRepository<Restaurant> restaurantRepository, 
-                                         IMapper mapper, 
-                                         ILogger<GetRestaurantByIdQueryHandler> logger)
+                                         IMapper mapper)
     {
         _restaurantRepository = restaurantRepository;
         _mapper = mapper;
-        _logger = logger;
     }
 
     public async Task<RestaurantDetailsDto> Handle(GetRestaurantByIdQuery request, CancellationToken cancellationToken)
@@ -39,8 +35,6 @@ public class GetRestaurantByIdQueryHandler : IRequestHandler<GetRestaurantByIdQu
             throw new RestaurantNotFoundException(request.Id);
         }
         
-        _logger.LogInformation("Retrieved Restaurant with id = {Id}", request.Id);
-
         return _mapper.Map<RestaurantDetailsDto>(restaurant);
     }
 }
