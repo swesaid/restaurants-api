@@ -23,8 +23,7 @@ internal class AgeRangeRequirementHandler : AuthorizationHandler<AgeRangeRequire
 
         if (!_userContext.DateOfBirth.HasValue || !_userContext.UserId.HasValue)
         {
-            _logger.LogWarning(
-                "Authorization failed. Could not verify the age range. DateOfBirth and/or UserId claims are missing.");
+            _logger.LogAuthorizationRequirementFailure(nameof(AgeRangeRequirement));
             return Task.CompletedTask;
         }
 
@@ -32,14 +31,12 @@ internal class AgeRangeRequirementHandler : AuthorizationHandler<AgeRangeRequire
 
         if (hasValidAge)
         {
-            _logger.LogInformation("Authorization succeeded. User with id = {UserId} meets the age requirements",
-                _userContext.UserId);
+            _logger.LogAuthorizationRequirementSuccess(_userContext.UserId.Value, nameof(AgeRangeRequirement));
             context.Succeed(requirement);
         }
         else
         {
-            _logger.LogWarning("Authorization failed. User with id = {UserId} does not meet the age requirements",
-                _userContext.UserId);
+            _logger.LogAuthorizationRequirementFailure(_userContext.UserId.Value, nameof(AgeRangeRequirement));
         }
         
         return Task.CompletedTask;

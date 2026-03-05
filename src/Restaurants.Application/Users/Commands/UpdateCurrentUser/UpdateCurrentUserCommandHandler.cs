@@ -41,6 +41,6 @@ public class UpdateCurrentUserCommandHandler : IRequestHandler<UpdateCurrentUser
             throw new IdentityValidationException("Failed to update user", updateResult.Errors);
         }
         
-        _logger.LogInformation("User with id = {UserId} has been updated", request.UserId);
+        _logger.LogCurrentUserUpdate(request.UserId);
     }
 }

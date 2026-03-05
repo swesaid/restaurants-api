@@ -2,7 +2,6 @@ using AutoMapper;
 using AutoMapper.QueryableExtensions;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.Logging;
 using Restaurants.Application.Common.Models;
 using Restaurants.Application.Dishes.DTO;
 using Restaurants.Application.Extensions;
@@ -14,16 +13,13 @@ namespace Restaurants.Application.Dishes.Queries.GetAllDishesOfRestaurant;
 
 public class GetAllDishesOfRestaurantQueryHandler : IRequestHandler<GetAllDishesOfRestaurantQuery, PagedResult<DishDto>>
 {
-    private readonly ILogger<GetAllDishesOfRestaurantQueryHandler> _logger;
     private readonly IRepository<Dish> _dishRepository;
     private readonly IRepository<Restaurant> _restaurantRepository;
     private readonly IMapper _mapper;
-    public GetAllDishesOfRestaurantQueryHandler(ILogger<GetAllDishesOfRestaurantQueryHandler> logger, 
-                                                IRepository<Dish> dishRepository, 
+    public GetAllDishesOfRestaurantQueryHandler(IRepository<Dish> dishRepository, 
                                                 IRepository<Restaurant> restaurantRepository,
                                                 IMapper mapper)
     {
-        _logger = logger;
         _dishRepository = dishRepository;
         _restaurantRepository = restaurantRepository;
         _mapper = mapper;
@@ -51,8 +47,6 @@ public class GetAllDishesOfRestaurantQueryHandler : IRequestHandler<GetAllDishes
                                       .Take(request.Parameters.PageSize)
                                       .ProjectTo<DishDto>(_mapper.ConfigurationProvider)
                                       .ToListAsync(cancellationToken);
-        
-        _logger.LogInformation("Retrieved all dishes for the restaurant with id = {Id}", request.RestaurantId);
         
         return new PagedResult<DishDto>(dishDtos, request.Parameters.Page, request.Parameters.PageSize, dishesCount);
     }
