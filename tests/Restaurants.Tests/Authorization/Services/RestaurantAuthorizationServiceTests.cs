@@ -78,6 +78,9 @@ public class RestaurantAuthorizationServiceTests
         //Arrange
         var restaurant = new Restaurant {OwnerId = TestConstants.ValidId};
         
+        _stubUserContext.Setup(x => x.IsAuthenticated)
+                        .Returns(true);
+        
         _stubUserContext.Setup(x => x.UserId)
                         .Returns(restaurant.OwnerId);
 
@@ -96,6 +99,9 @@ public class RestaurantAuthorizationServiceTests
     {
         //Arrange
         var restaurant = new Restaurant {OwnerId = TestConstants.ValidId};
+        
+        _stubUserContext.Setup(x => x.IsAuthenticated)
+                        .Returns(true);
         
         _stubUserContext.Setup(x => x.UserId)
                         .Returns(restaurant.OwnerId + 1);
