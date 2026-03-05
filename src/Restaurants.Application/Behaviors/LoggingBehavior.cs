@@ -16,10 +16,6 @@ public class LoggingBehavior<TRequest, TResponse> : IPipelineBehavior<TRequest, 
 
     public async Task<TResponse> Handle(TRequest request, RequestHandlerDelegate<TResponse> next, CancellationToken cancellationToken)
     {
-        var requestName = typeof(TRequest).Name;
-        
-        _logger.LogInformation("Processing request {RequestName}", requestName);
-        
         var timer = Stopwatch.StartNew();
         
         var response = await next(cancellationToken);
@@ -28,10 +24,8 @@ public class LoggingBehavior<TRequest, TResponse> : IPipelineBehavior<TRequest, 
 
         if (timer.ElapsedMilliseconds > ApplicationConstants.SlowRequestThresholdMs)
         {
-            _logger.LogWarning("SLOW REQUEST: {Name} took {Time} ms", requestName, timer.ElapsedMilliseconds);
+            _logger.LogSlowRequest(typeof(TRequest).Name, timer.ElapsedMilliseconds);
         }
-        
-        _logger.LogInformation("Completed request {RequestName} in {Time} ms", requestName, timer.ElapsedMilliseconds);
         
         return response;
     }

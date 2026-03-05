@@ -29,11 +29,11 @@ internal class DataSeeder : IDataSeeder
     {
         if (!await _context.Database.CanConnectAsync())
         {
-            _logger.LogError("Database connection failed. Seeding aborted.");
+            _logger.LogSeedingAbort();
             return;
         }
         
-        _logger.LogInformation("Seeding database...");
+        _logger.LogSeedingStart();
         
         await SeedCategoriesAsync();
         await SeedRestaurantsAsync();
@@ -42,14 +42,14 @@ internal class DataSeeder : IDataSeeder
         
         await _context.SaveChangesAsync();
         
-        _logger.LogInformation("Database seeding completed.");
+        _logger.LogSeedingCompletion();
     }
     
     private async Task SeedRolesAsync()
     {
         if (!await _context.Roles.AnyAsync())
         {
-            _logger.LogInformation("Seeding Roles...");
+            _logger.LogRolesSeeding();
             
             var roles = GetRoles();
             
@@ -64,7 +64,7 @@ internal class DataSeeder : IDataSeeder
     {
         if (!await _context.Users.AnyAsync())
         {
-            _logger.LogInformation("Seeding Users and adding them to roles...");
+            _logger.LogUsersWithRolesSeeding();
             
             var users = GetUsers();
             
@@ -75,7 +75,7 @@ internal class DataSeeder : IDataSeeder
                 if (!result.Succeeded)
                 {
                     var errors = string.Join(", ", result.Errors.Select(e => e.Description));
-                    _logger.LogError("Failed to seed user {Email}. Errors: {Errors}", user.Email, errors);
+                    _logger.LogUserSeedingFailure(user.Email, errors);
                     
                     continue;
                 }
@@ -90,7 +90,7 @@ internal class DataSeeder : IDataSeeder
     {
         if (!await _context.Categories.AnyAsync())
         {
-            _logger.LogInformation("Seeding Categories...");
+            _logger.LogCategoriesSeeding();
             
             var categories = GetCategories();
             await _context.Categories.AddRangeAsync(categories);
@@ -101,7 +101,7 @@ internal class DataSeeder : IDataSeeder
     {
         if (!await _context.Restaurants.AnyAsync())
         {
-            _logger.LogInformation("Seeding Restaurants...");
+            _logger.LogRestaurantsSeeding();
             
             var restaurants = GetRestaurants();
             await _context.Restaurants.AddRangeAsync(restaurants);

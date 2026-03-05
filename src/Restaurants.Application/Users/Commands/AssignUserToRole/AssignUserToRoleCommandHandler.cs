@@ -39,7 +39,8 @@ public class AssignUserToRoleCommandHandler : IRequestHandler<AssignUserToRoleCo
 
         var roles = await _userRepository.GetRolesAsync(user);
         
-        _logger.LogInformation("Assigned user with id = {UserId} to role {Role}", request.UserId, request.Role);
+        _logger.LogRoleAssignmentToUser(request.UserId, request.Role);
+        
         return new AssignUserToRoleDto(user.Email!, roles);
     }
 }

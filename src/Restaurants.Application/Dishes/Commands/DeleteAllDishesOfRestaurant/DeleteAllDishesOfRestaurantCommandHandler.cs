@@ -46,8 +46,6 @@ public class DeleteAllDishesOfRestaurantCommandHandler : IRequestHandler<DeleteA
         
         int deletedRows = await _dishRepository.DeleteAllForRestaurantAsync(request.RestaurantId, cancellationToken);
         
-        _logger.LogInformation("Deleted {DeletedRows} dishes for restaurant {RestaurantId}", 
-                                deletedRows, 
-                                request.RestaurantId);
+        _logger.LogAllDishesDeletion(deletedRows, request.RestaurantId);
     }
 }

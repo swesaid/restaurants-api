@@ -1,5 +1,4 @@
 using AutoMapper;
-using Microsoft.Extensions.Logging;
 using Moq;
 using Restaurants.Application.Dishes.DTO;
 using Restaurants.Application.Dishes.Queries.GetDishOfRestaurantById;
@@ -17,12 +16,10 @@ public class GetDishOfRestaurantByIdQueryHandlerTests
 
     public GetDishOfRestaurantByIdQueryHandlerTests()
     {
-        var mockLogger = new Mock<ILogger<GetDishOfRestaurantByIdQueryHandler>>();
         _mockDishRepository = new Mock<IDishRepository>();
         _mockMapper = new Mock<IMapper>();
         
-        _cut = new GetDishOfRestaurantByIdQueryHandler(mockLogger.Object, 
-                                                       _mockDishRepository.Object, 
+        _cut = new GetDishOfRestaurantByIdQueryHandler(_mockDishRepository.Object, 
                                                        _mockMapper.Object);
     }
     

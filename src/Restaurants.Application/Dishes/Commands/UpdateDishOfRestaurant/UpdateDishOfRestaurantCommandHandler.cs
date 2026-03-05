@@ -51,9 +51,6 @@ public class UpdateDishOfRestaurantCommandHandler : IRequestHandler<UpdateDishOf
         _dishRepository.Update(dish);
         await _dishRepository.SaveChangesAsync(cancellationToken);
         
-        _logger.LogInformation("Updated Dish with id = {DishId} for the Restaurant with id = {RestaurantId}", 
-                                dish.Id,
-                                dish.RestaurantId);
-        
+        _logger.LogDishUpdate(dish.Id, dish.RestaurantId);
     }
 }

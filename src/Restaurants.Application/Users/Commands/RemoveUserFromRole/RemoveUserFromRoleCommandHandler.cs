@@ -35,6 +35,6 @@ public class RemoveUserFromRoleCommandHandler : IRequestHandler<RemoveUserFromRo
             throw new IdentityOperationException("Failed to remove user from role", result.Errors);
         }
         
-        _logger.LogInformation("User with id = {UserId} removed from role {Role}", request.UserId, request.Role);
+        _logger.LogRoleRemovalFromUser(request.UserId, request.Role);
     }
 }

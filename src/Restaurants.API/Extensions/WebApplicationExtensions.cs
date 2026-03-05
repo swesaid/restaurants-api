@@ -10,7 +10,14 @@ internal static class WebApplicationExtensions
     {
         ArgumentNullException.ThrowIfNull(app);
         
-        app.UseSerilogRequestLogging();
+        app.UseSerilogRequestLogging(options =>
+        {
+            options.EnrichDiagnosticContext = (diagnosticContext, httpContext) =>
+            {
+                diagnosticContext.Set("RequestHost", httpContext.Request.Host.Value);
+                diagnosticContext.Set("UserAgent", httpContext.Request.Headers.UserAgent.ToString());
+            };
+        });
         
         app.UseMiddleware<ExceptionHandlingMiddleware>();
         

@@ -52,9 +52,8 @@ public class CreateDishForRestaurantCommandHandler : IRequestHandler<CreateDishF
         await _dishRepository.AddAsync(dish, cancellationToken);
         await _dishRepository.SaveChangesAsync(cancellationToken);
         
-        _logger.LogInformation("Created Dish with id = {DishId} for the Restaurant with id = {RestaurantId}", 
-                                dish.Id,
-                                dish.RestaurantId);
+        _logger.LogDishCreation(dish.Id, dish.RestaurantId);
+        
         return dish.Id;
     }
 }

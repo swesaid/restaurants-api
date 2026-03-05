@@ -1,6 +1,5 @@
 using AutoMapper;
 using MediatR;
-using Microsoft.Extensions.Logging;
 using Restaurants.Application.Dishes.DTO;
 using Restaurants.Domain.Exceptions;
 using Restaurants.Domain.Repositories;
@@ -9,15 +8,12 @@ namespace Restaurants.Application.Dishes.Queries.GetDishOfRestaurantById;
 
 public class GetDishOfRestaurantByIdQueryHandler : IRequestHandler<GetDishOfRestaurantByIdQuery, DishDto>
 {
-    private readonly ILogger<GetDishOfRestaurantByIdQueryHandler> _logger;
     private readonly IDishRepository _dishRepository;
     private readonly IMapper _mapper;
 
-    public GetDishOfRestaurantByIdQueryHandler(ILogger<GetDishOfRestaurantByIdQueryHandler> logger, 
-                                               IDishRepository dishRepository, 
+    public GetDishOfRestaurantByIdQueryHandler(IDishRepository dishRepository, 
                                                IMapper mapper)
     {
-        _logger = logger;
         _dishRepository = dishRepository;
         _mapper = mapper;
     }
@@ -37,10 +33,6 @@ public class GetDishOfRestaurantByIdQueryHandler : IRequestHandler<GetDishOfRest
         }
         
         var dishDto = _mapper.Map<DishDto>(dish);
-        
-        _logger.LogInformation("Retrieved a dish with id = {DishId} and restaurant id = {RestaurantId}", 
-                                dish.Id, 
-                                request.RestaurantId);
         
         return dishDto;
     }
