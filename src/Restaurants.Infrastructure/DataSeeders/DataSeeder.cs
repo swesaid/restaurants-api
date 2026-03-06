@@ -35,10 +35,11 @@ internal class DataSeeder : IDataSeeder
         
         _logger.LogSeedingStart();
         
-        await SeedCategoriesAsync();
-        await SeedRestaurantsAsync();
         await SeedRolesAsync();
         await SeedUsersWithRolesAsync();
+        
+        await SeedCategoriesAsync();
+        await SeedRestaurantsAsync();
         
         await _context.SaveChangesAsync();
         
@@ -178,7 +179,9 @@ internal class DataSeeder : IDataSeeder
                     City = "Warsaw",
                     Street = "Marszalkowska 10",
                     PostalCode = "00-001"
-                }
+                },
+                OwnerId = 3
+                
             },
             new()
             {
@@ -193,6 +196,7 @@ internal class DataSeeder : IDataSeeder
                     Street = "Szewska 2",
                     PostalCode = "30-001"
                 },
+                OwnerId = 3,
                 Dishes = 
                 [
                     new() 
@@ -227,7 +231,7 @@ internal class DataSeeder : IDataSeeder
             { 
                 UserName = "admin@restaurant.com", 
                 Email = "admin@restaurant.com", 
-                EmailConfirmed = true 
+                EmailConfirmed = true
             },
             new() 
             { 
