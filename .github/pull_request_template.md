@@ -15,6 +15,7 @@ This PR...
 - [ ] Bug fix (non-breaking change which fixes an issue)
 - [ ] New feature (non-breaking change which adds functionality)
 - [ ] Refactor (code improvement that does not change external behavior)
+- [ ] Chore (updates to build process, infrastructure, or project plumbing)
 - [ ] Testing (adding or updating automated tests)
 - [ ] Documentation (updates to README, Swagger, or code comments)
 - [ ] Breaking change (fix or feature that would cause existing functionality to not work as expected)
