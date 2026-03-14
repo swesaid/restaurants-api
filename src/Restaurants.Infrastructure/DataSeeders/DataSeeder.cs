@@ -3,6 +3,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using Restaurants.Domain.Constants;
 using Restaurants.Domain.Entities;
+using Restaurants.Domain.ValueObjects;
 using Restaurants.Infrastructure.Persistence;
 
 namespace Restaurants.Infrastructure.DataSeeders;

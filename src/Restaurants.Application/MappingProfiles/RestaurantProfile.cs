@@ -3,6 +3,7 @@ using Restaurants.Application.Restaurants.Commands.CreateRestaurant;
 using Restaurants.Application.Restaurants.Commands.UpdateRestaurant;
 using Restaurants.Application.Restaurants.DTO;
 using Restaurants.Domain.Entities;
+using Restaurants.Domain.ValueObjects;
 
 namespace Restaurants.Application.MappingProfiles;
 
