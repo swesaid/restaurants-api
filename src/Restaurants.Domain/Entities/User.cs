@@ -10,6 +10,4 @@ public class User : IdentityUser<int>, IEntity, IAuditable, ISoftDeletable
     public DateTimeOffset CreatedAt { get; set; } = DateTimeOffset.UtcNow;
     public DateTimeOffset? UpdatedAt { get; set; }
     public DateTimeOffset? RemovedAt { get; set; }
-    
-    public IList<Restaurant> OwnedRestaurants { get; set; } = new List<Restaurant>();
 }

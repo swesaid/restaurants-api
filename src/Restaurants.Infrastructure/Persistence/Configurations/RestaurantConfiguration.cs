@@ -40,7 +40,7 @@ internal class RestaurantConfiguration : IEntityTypeConfiguration<Restaurant>
         });
 
         builder.HasOne(r => r.Owner)
-               .WithMany(u => u.OwnedRestaurants)
+               .WithMany()
                .HasForeignKey(r => r.OwnerId)
                .OnDelete(DeleteBehavior.Cascade);
 

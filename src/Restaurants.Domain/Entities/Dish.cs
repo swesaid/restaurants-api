@@ -13,5 +13,5 @@ public class Dish : IEntity, IAuditable, ISoftDeletable
     public DateTimeOffset? RemovedAt { get; set; }
     
     public int RestaurantId { get; set; }
-    public Restaurant Restaurant { get; set; } = default!;
+    public Restaurant? Restaurant { get; set; }
 }

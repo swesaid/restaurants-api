@@ -19,6 +19,7 @@ public class Restaurant : IEntity, IAuditable, ISoftDeletable
     public DateTimeOffset? RemovedAt { get; set; }
     
     public List<Dish> Dishes { get; set; } = new();
+    public List<Review> Reviews { get; set; } = new();
     
     public int OwnerId { get; set; }
     public User? Owner { get; set; }
