@@ -73,8 +73,7 @@ internal class AuditProcessor : IAuditProcessor
             var entry = tuple.Item1;
             var auditLog = tuple.Item2;
 
-            var primaryKey = entry.Properties.FirstOrDefault(p => p.Metadata.IsPrimaryKey());
-            auditLog.EntityId = primaryKey?.CurrentValue?.ToString() ?? "Unknown";
+            SetAuditEntityId(entry, auditLog);
 
             context.Set<AuditLog>().Add(auditLog);
         }
@@ -90,8 +89,7 @@ internal class AuditProcessor : IAuditProcessor
             Timestamp = now
         };
 
-        var primaryKey = entry.Properties.FirstOrDefault(p => p.Metadata.IsPrimaryKey());
-        auditLog.EntityId = primaryKey?.CurrentValue?.ToString() ?? "Unknown";
+        SetAuditEntityId(entry, auditLog);
 
         var oldValues = new Dictionary<string, object?>();
         var newValues = new Dictionary<string, object?>();
@@ -125,5 +123,17 @@ internal class AuditProcessor : IAuditProcessor
         auditLog.ChangedColumns = changedColumns.Count > 0 ? JsonSerializer.Serialize(changedColumns) : null;
 
         return auditLog;
+    }
+
+    private static void SetAuditEntityId(EntityEntry entry, AuditLog auditLog)
+    {
+        var primaryKeys = entry.Properties.Where(p => p.Metadata.IsPrimaryKey())
+                                          .ToList();
+        if (primaryKeys.Count > 1)
+        {
+            auditLog.EntityId = string.Join(",", primaryKeys.Select(p => $"{p.Metadata.Name}={p.CurrentValue}"));
+            return;
+        }
+        auditLog.EntityId = primaryKeys.FirstOrDefault()?.CurrentValue?.ToString() ?? "Unknown";
     }
 }
