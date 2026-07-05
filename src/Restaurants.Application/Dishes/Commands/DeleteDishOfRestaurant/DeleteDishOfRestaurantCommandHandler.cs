@@ -31,7 +31,7 @@ public class DeleteDishOfRestaurantCommandHandler : IRequestHandler<DeleteDishOf
         
         var dish = await _dishRepository.GetByIdAsync(id: request.DishId, 
                                                       include: q => q.Include(d => d.Restaurant),
-                                                      track: false,
+                                                      track: true,
                                                       cancellationToken: cancellationToken);
         
         if (dish?.Restaurant is null || dish.RestaurantId != request.RestaurantId)

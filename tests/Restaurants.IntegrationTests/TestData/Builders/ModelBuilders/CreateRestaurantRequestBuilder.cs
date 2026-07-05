@@ -1,4 +1,5 @@
 using Restaurants.API.Models;
+using Restaurants.Application.Restaurants.DTO;
 
 namespace Restaurants.IntegrationTests.TestData.Builders.ModelBuilders;
 
@@ -9,6 +10,14 @@ internal class CreateRestaurantRequestBuilder
         Name = "Default Name 1",
         Description = "Default Description 1",
         CategoryId = TestConstants.ValidId,
+        ContactNumber = "+12345678",
+        Address = new AddressDto()
+        {
+            Country = "Default Country 1",
+            City = "Default City 1",
+            Street = "Default Street 1",
+            PostalCode = "11111TEST",
+        }
     };
 
     internal CreateRestaurantRequestBuilder WithName(string name)
@@ -26,6 +35,18 @@ internal class CreateRestaurantRequestBuilder
     internal CreateRestaurantRequestBuilder WithCategoryId(int id)
     {
         _request.CategoryId = id;
+        return this;
+    }
+    
+    internal CreateRestaurantRequestBuilder WithContactNumber(string contactNumber)
+    {
+        _request.ContactNumber = contactNumber;
+        return this;
+    }
+    
+    internal CreateRestaurantRequestBuilder WithAddress(AddressDto addressDto)
+    {
+        _request.Address = addressDto;
         return this;
     }
     

@@ -1,4 +1,5 @@
 using Restaurants.Domain.Entities;
+using Restaurants.Domain.ValueObjects;
 
 namespace Restaurants.IntegrationTests.TestData.Builders.EntityBuilders;
 
@@ -8,8 +9,19 @@ internal class RestaurantBuilder
     {
         Name = "Default Restaurant",
         Description = "Default Description",
+        ContactNumber = "123456789",
         HasDelivery = true,
-        Dishes = new List<Dish>()
+        Latitude = 52.2297M,
+        Longitude = 21.0122M,
+        Address = new Address
+        {
+            City = "Default City",
+            Street = "Default Street",
+            PostalCode = "00-000",
+            Country = "Default Country"
+        },
+        Dishes = new List<Dish>(),
+        Reviews = new List<Review>(),
     };
 
     internal RestaurantBuilder WithName(string name)
@@ -17,7 +29,27 @@ internal class RestaurantBuilder
         _restaurant.Name = name;
         return this;
     }
+    
+    internal RestaurantBuilder WithContact(string number, string? email = null)
+    {
+        _restaurant.ContactNumber = number;
+        _restaurant.ContactEmail = email;
+        return this;
+    }
 
+    internal RestaurantBuilder WithCoordinates(decimal latitude, decimal longitude)
+    {
+        _restaurant.Latitude = latitude;
+        _restaurant.Longitude = longitude;
+        return this;
+    }
+    
+    internal RestaurantBuilder WithAddress(Address address)
+    {
+        _restaurant.Address = address;
+        return this;
+    }
+    
     internal RestaurantBuilder WithDelivery(bool hasDelivery)
     {
         _restaurant.HasDelivery = hasDelivery;

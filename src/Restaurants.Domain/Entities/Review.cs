@@ -1,6 +1,6 @@
 namespace Restaurants.Domain.Entities;
 
-public class Review : IAuditable, ISoftDeletable
+public class Review : IEntity, IAuditable, ISoftDeletable
 {
     public int Id { get; set; }
     public string Title { get; set; } = default!;

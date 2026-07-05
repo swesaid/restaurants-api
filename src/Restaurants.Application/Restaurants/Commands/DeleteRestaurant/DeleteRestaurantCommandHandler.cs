@@ -28,7 +28,7 @@ public class DeleteRestaurantCommandHandler : IRequestHandler<DeleteRestaurantCo
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(request.Id);
         
         var restaurant = await _restaurantRepository.GetByIdAsync(id: request.Id, 
-                                                                  track: false, 
+                                                                  track: true, 
                                                                   cancellationToken: cancellationToken);
         if (restaurant is null)
         {

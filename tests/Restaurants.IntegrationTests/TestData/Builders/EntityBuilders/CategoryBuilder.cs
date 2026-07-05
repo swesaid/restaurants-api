@@ -7,6 +7,7 @@ internal class CategoryBuilder
     private readonly Category _category = new Category
     {
         Name = "Default Category",
+        Slug = "default-category"
     };
     
     internal CategoryBuilder WithId(int id)
@@ -18,6 +19,9 @@ internal class CategoryBuilder
     internal CategoryBuilder WithName(string name)
     {
         _category.Name = name;
+        _category.Slug = name.ToLower()
+                             .Trim()
+                             .Replace(" ", "-");
         return this;
     }
     

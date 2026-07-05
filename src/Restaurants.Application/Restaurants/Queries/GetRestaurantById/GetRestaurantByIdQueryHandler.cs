@@ -1,4 +1,5 @@
 using AutoMapper;
+using AutoMapper.QueryableExtensions;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
 using Restaurants.Application.Restaurants.DTO;
@@ -24,17 +25,14 @@ public class GetRestaurantByIdQueryHandler : IRequestHandler<GetRestaurantByIdQu
     {
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(request.Id);
 
-        var restaurant = await _restaurantRepository.GetByIdAsync(id: request.Id,
-                                                                  include: q => q.Include(r => r.Dishes)
-                                                                                 .Include(r => r.Category)
-                                                                                 .AsSplitQuery(),
-                                                                  track: false,
-                                                                  cancellationToken: cancellationToken);
-        if (restaurant is null)
+        var restaurantDetailsDto = await _restaurantRepository.GetQueryable()
+                                                    .ProjectTo<RestaurantDetailsDto>(_mapper.ConfigurationProvider)
+                                                    .FirstOrDefaultAsync(r => r.Id == request.Id, cancellationToken);
+        if (restaurantDetailsDto is null)
         {
             throw new RestaurantNotFoundException(request.Id);
         }
         
-        return _mapper.Map<RestaurantDetailsDto>(restaurant);
+        return restaurantDetailsDto;
     }
 }

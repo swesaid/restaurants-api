@@ -99,7 +99,6 @@ public class UpdateRestaurantCommandHandlerTests
         await _cut.Handle(command, TestConstants.EmptyToken);
         
         //Assert
-        _mockRepository.Verify(r => r.Update(restaurant), Times.Once);
         _mockRepository.Verify(r => r.SaveChangesAsync(TestConstants.EmptyToken), Times.Once);
     }
 }

@@ -56,7 +56,7 @@ internal class ExceptionHandlingMiddleware
         }
         else
         {
-            _logger.LogClientError(exception, statusCode);
+            _logger.LogClientError(statusCode, exception.Message);
         }
         
         context.Response.ContentType = "application/problem+json";
