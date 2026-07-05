@@ -59,7 +59,7 @@ public class RestaurantControllerTests : IntegrationTestBase
             Assert.Equal(restaurant.Description, dto.Description);
             Assert.Equal(category.Name, dto.Category);
             Assert.Equal(restaurant.HasDelivery, dto.HasDelivery);
-            Assert.Equal(restaurant.Dishes.Count, dto.Dishes.Count);
+            Assert.Equal(restaurant.Dishes.Count, dto.DishesCount);
         });
     }
 

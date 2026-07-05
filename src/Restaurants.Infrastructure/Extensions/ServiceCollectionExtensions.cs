@@ -13,6 +13,7 @@ using Restaurants.Infrastructure.Authorization.Services;
 using Restaurants.Infrastructure.Constants;
 using Restaurants.Infrastructure.DataSeeders;
 using Restaurants.Infrastructure.Persistence;
+using Restaurants.Infrastructure.Persistence.Services;
 using Restaurants.Infrastructure.Repositories;
 
 namespace Restaurants.Infrastructure.Extensions;
@@ -44,6 +45,7 @@ public static class ServiceCollectionExtensions
         services.AddScoped<IUserRepository, UserRepository>();
         
         services.AddScoped<IDataSeeder, DataSeeder>();
+        services.AddScoped<IAuditProcessor, AuditProcessor>();
         
         services.AddScoped<IAuthorizationHandler, AgeRangeRequirementHandler>();
         services.AddScoped<IRestaurantAuthorizationService, RestaurantAuthorizationService>();

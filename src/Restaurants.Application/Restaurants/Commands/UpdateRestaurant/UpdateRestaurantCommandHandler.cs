@@ -45,8 +45,6 @@ public class UpdateRestaurantCommandHandler : IRequestHandler<UpdateRestaurantCo
         
         _mapper.Map(request, restaurant);
         
-        _restaurantRepository.Update(restaurant);
-        
         await _restaurantRepository.SaveChangesAsync(cancellationToken);
 
         _logger.LogRestaurantUpdate(request.Id);

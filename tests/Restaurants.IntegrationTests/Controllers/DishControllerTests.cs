@@ -751,10 +751,8 @@ public class DishControllerTests : IntegrationTestBase
         var user = new UserBuilder().Build();
 
         var restaurant = new RestaurantBuilder()
-            .WithName("Trattoria del Sole")
             .WithCategory(category)
             .WithOwner(user)
-            .WithDelivery(true)
             .Build();
         
         await ExecuteDbContextAsync(async db =>

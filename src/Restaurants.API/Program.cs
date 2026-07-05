@@ -21,9 +21,7 @@ try
    builder.Services.AddInfrastructure(builder.Configuration);
 
    var app = builder.Build();
-
-   app.UseAuthentication();
-
+   
    app.RegisterPlumbingMiddlewares();
 
    if (app.Environment.EnvironmentName != "Testing")
@@ -31,6 +29,7 @@ try
       await app.SeedDatabaseAsync();
    }
 
+   app.UseAuthentication();
    app.UseAuthorization();
 
    app.MapGroup("api/identity")

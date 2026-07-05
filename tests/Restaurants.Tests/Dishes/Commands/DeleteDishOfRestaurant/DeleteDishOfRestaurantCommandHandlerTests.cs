@@ -13,17 +13,17 @@ public class DeleteDishOfRestaurantCommandHandlerTests
 {
     private readonly DeleteDishOfRestaurantCommandHandler _cut;
     private readonly Mock<IDishRepository> _mockDishRepository;
-    private readonly Mock<IRestaurantAuthorizationService> _mockAuthorizationService;
+    private readonly Mock<IRestaurantAuthorizationService> _stubAuthorizationService;
 
     public DeleteDishOfRestaurantCommandHandlerTests()
     {
         _mockDishRepository = new Mock<IDishRepository>();
-        _mockAuthorizationService = new Mock<IRestaurantAuthorizationService>();
-        var mockLogger = new Mock<ILogger<DeleteDishOfRestaurantCommandHandler>>();
+        _stubAuthorizationService = new Mock<IRestaurantAuthorizationService>();
+        var dummyLogger = new Mock<ILogger<DeleteDishOfRestaurantCommandHandler>>();
         
         _cut = new DeleteDishOfRestaurantCommandHandler(_mockDishRepository.Object, 
-                                                        mockLogger.Object, 
-                                                        _mockAuthorizationService.Object);
+                                                        dummyLogger.Object, 
+                                                        _stubAuthorizationService.Object);
     }
 
     [Theory]
@@ -52,7 +52,7 @@ public class DeleteDishOfRestaurantCommandHandlerTests
         var command = new DeleteDishOfRestaurantCommand(TestConstants.ValidId, TestConstants.ValidId);
         
         _mockDishRepository.Setup(r => r.GetByIdAsync(
-            command.RestaurantId,
+            command.DishId,
             It.IsAny<Func<IQueryable<Dish>, IQueryable<Dish>>>(),
             false,
             TestConstants.EmptyToken
@@ -71,12 +71,12 @@ public class DeleteDishOfRestaurantCommandHandlerTests
     {
         //Arrange
         var command = new DeleteDishOfRestaurantCommand(TestConstants.ValidId, TestConstants.ValidId);
-        var dish = new Dish { RestaurantId = command.RestaurantId + 1, Restaurant = new Restaurant()};
+        var dish = new Dish {Id = command.DishId, RestaurantId = command.RestaurantId + 1, Restaurant = new Restaurant()};
         
         _mockDishRepository.Setup(r => r.GetByIdAsync(
-            command.RestaurantId,
+            command.DishId,
             It.IsAny<Func<IQueryable<Dish>, IQueryable<Dish>>>(),
-            false,
+            true,
             TestConstants.EmptyToken
         )).ReturnsAsync(dish);
         
@@ -93,16 +93,16 @@ public class DeleteDishOfRestaurantCommandHandlerTests
     {
         //Arrange
         var command = new DeleteDishOfRestaurantCommand(TestConstants.ValidId, TestConstants.ValidId);
-        var dish = new Dish { RestaurantId = command.RestaurantId, Restaurant = new Restaurant()};
+        var dish = new Dish {Id = command.DishId, RestaurantId = command.RestaurantId, Restaurant = new Restaurant()};
         
         _mockDishRepository.Setup(r => r.GetByIdAsync(
-            command.RestaurantId,
+            command.DishId,
             It.IsAny<Func<IQueryable<Dish>, IQueryable<Dish>>>(),
-            false,
+            true,
             TestConstants.EmptyToken
         )).ReturnsAsync(dish);
         
-        _mockAuthorizationService.Setup(s => s.Authorize(It.IsAny<Restaurant>()))
+        _stubAuthorizationService.Setup(s => s.Authorize(It.IsAny<Restaurant>()))
                                  .Returns(false);
         //Act, Assert
         await Assert.ThrowsAsync<ForbiddenException>(async () =>
@@ -113,20 +113,20 @@ public class DeleteDishOfRestaurantCommandHandlerTests
     
     [Fact]
     
-    public async Task Handle_ForExistingDishAndAuthorizedUser_DeletesAllDishesOfRestaurant()
+    public async Task Handle_ForValidDishInRestaurant_DeletesIt()
     {
         //Arrange
         var command = new DeleteDishOfRestaurantCommand(TestConstants.ValidId, TestConstants.ValidId);
-        var dish = new Dish { RestaurantId = command.RestaurantId, Restaurant = new Restaurant()};
+        var dish = new Dish {Id = command.DishId, RestaurantId = command.RestaurantId, Restaurant = new Restaurant()};
         
         _mockDishRepository.Setup(r => r.GetByIdAsync(
-            command.RestaurantId,
+            command.DishId,
             It.IsAny<Func<IQueryable<Dish>, IQueryable<Dish>>>(),
-            false,
+            true,
             TestConstants.EmptyToken
         )).ReturnsAsync(dish);
         
-        _mockAuthorizationService.Setup(s => s.Authorize(It.IsAny<Restaurant>()))
+        _stubAuthorizationService.Setup(s => s.Authorize(It.IsAny<Restaurant>()))
                                  .Returns(true);
         //Act
         await _cut.Handle(command, TestConstants.EmptyToken);

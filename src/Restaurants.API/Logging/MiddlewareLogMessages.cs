@@ -11,8 +11,8 @@ internal static partial class MiddlewareLogMessages
     [LoggerMessage(
         EventId = 3002, 
         Level = LogLevel.Warning, 
-        Message = "A client error occurred resulting in a {StatusCode} response.")]
-    public static partial void LogClientError(this ILogger logger, Exception exception, int statusCode);
+        Message = "A client error occurred resulting in a {StatusCode} response. Reason: {ExceptionMessage}.")]
+    public static partial void LogClientError(this ILogger logger, int statusCode, string exceptionMessage);
     
     [LoggerMessage(
         EventId = 3003, 
