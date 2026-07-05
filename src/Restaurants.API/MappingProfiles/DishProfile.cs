@@ -9,11 +9,7 @@ public class DishProfile : Profile
 {
     public DishProfile()
     {
-        CreateMap<CreateDishRequest, CreateDishForRestaurantCommand>()
-            .ForMember(d => d.RestaurantId, opt => opt.Ignore());
-
-        CreateMap<UpdateDishRequest, UpdateDishOfRestaurantCommand>()
-            .ForMember(d => d.Id, opt => opt.Ignore())
-            .ForMember(d => d.RestaurantId, opt => opt.Ignore());
+        CreateMap<CreateDishRequest, CreateDishForRestaurantCommand>(MemberList.Source);
+        CreateMap<UpdateDishRequest, UpdateDishOfRestaurantCommand>(MemberList.Source);
     }
 }

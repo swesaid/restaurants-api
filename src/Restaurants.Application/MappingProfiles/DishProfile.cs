@@ -11,13 +11,11 @@ public class DishProfile : Profile
     public DishProfile()
     {
         CreateMap<Dish, DishDto>();
-        
-        CreateMap<CreateDishForRestaurantCommand, Dish>()
-            .ForMember(dest => dest.Id, opt => opt.Ignore())
-            .ForMember(dest => dest.Restaurant, opt => opt.Ignore());
 
-        CreateMap<UpdateDishOfRestaurantCommand, Dish>()
+        CreateMap<CreateDishForRestaurantCommand, Dish>(MemberList.Source);
+
+        CreateMap<UpdateDishOfRestaurantCommand, Dish>(MemberList.Source)
             .ForMember(dest => dest.Id, opt => opt.Ignore())
-            .ForMember(dest => dest.Restaurant, opt => opt.Ignore());
+            .ForSourceMember(src => src.Id, opt => opt.DoNotValidate());
     }
 }

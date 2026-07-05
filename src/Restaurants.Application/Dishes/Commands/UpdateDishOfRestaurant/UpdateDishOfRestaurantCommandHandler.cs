@@ -48,7 +48,6 @@ public class UpdateDishOfRestaurantCommandHandler : IRequestHandler<UpdateDishOf
         
         _mapper.Map(request, dish);
         
-        _dishRepository.Update(dish);
         await _dishRepository.SaveChangesAsync(cancellationToken);
         
         _logger.LogDishUpdate(dish.Id, dish.RestaurantId);

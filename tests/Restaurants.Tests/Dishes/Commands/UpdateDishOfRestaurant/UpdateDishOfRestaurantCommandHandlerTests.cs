@@ -153,7 +153,6 @@ public class UpdateDishOfRestaurantCommandHandlerTests
         await _cut.Handle(command, TestConstants.EmptyToken);
         
         //Assert
-        _mockDishRepository.Verify(r => r.Update(dish), Times.Once);
         _mockDishRepository.Verify(r => r.SaveChangesAsync(TestConstants.EmptyToken), Times.Once);
     }
 }
