@@ -237,7 +237,7 @@ internal class AuditProcessor : IAuditProcessor
                     oldDict[propertyName] = property.OriginalValue;
                     break;
                 case EntityState.Modified:
-                    if (property.IsModified)
+                    if (property.IsModified && !Equals(property.OriginalValue, property.CurrentValue))
                     {
                         oldDict[propertyName] = property.OriginalValue;
                         newDict[propertyName] = property.CurrentValue;
