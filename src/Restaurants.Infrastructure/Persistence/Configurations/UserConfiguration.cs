@@ -13,6 +13,12 @@ internal class UserConfiguration : IEntityTypeConfiguration<User>
         builder.HasIndex(u => u.NormalizedEmail)
                .IsUnique()
                .HasFilter("[RemovedAt] IS NULL");
+
+        builder.Property(u => u.FirstName)
+               .HasMaxLength(100);
+        
+        builder.Property(u => u.LastName)
+               .HasMaxLength(100);
         
         builder.Property(u => u.Country)
                .HasMaxLength(60)
