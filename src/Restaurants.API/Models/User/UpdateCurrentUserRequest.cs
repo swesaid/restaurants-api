@@ -1,4 +1,4 @@
-namespace Restaurants.API.Models;
+namespace Restaurants.API.Models.User;
 
 public class UpdateCurrentUserRequest
 {

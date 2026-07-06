@@ -373,7 +373,7 @@ public class DishControllerTests : IntegrationTestBase
     public async Task CreateDishForRestaurant_ForRegularUsers_ReturnsForbidden()
     {
         //Arrange
-        AuthenticateAsUser(TestConstants.ValidId, Roles.User, TestConstants.ValidDateOfBirth, TestConstants.ValidCountry);
+        AuthenticateAsUser(TestConstants.ValidId, Roles.User, TestConstants.ValidDateOfBirth);
         
         var request = new CreateDishRequestBuilder().Build();
         
@@ -389,7 +389,7 @@ public class DishControllerTests : IntegrationTestBase
     public async Task CreateDishForRestaurant_ForFailedAgeRangePolicy_ReturnsForbidden()
     {
         //Arrange
-        AuthenticateAsUser(TestConstants.ValidId, Roles.Owner, TestConstants.InvalidDateOfBirth, TestConstants.ValidCountry);
+        AuthenticateAsUser(TestConstants.ValidId, Roles.Owner, TestConstants.InvalidDateOfBirth);
         
         var request = new CreateDishRequestBuilder().Build();
         
@@ -405,7 +405,7 @@ public class DishControllerTests : IntegrationTestBase
     public async Task CreateDishForRestaurant_ForInvalidInput_ReturnsBadRequest()
     {
         //Arrange
-        AuthenticateAsUser(TestConstants.ValidId, Roles.Owner, TestConstants.ValidDateOfBirth, TestConstants.ValidCountry);
+        AuthenticateAsUser(TestConstants.ValidId, Roles.Owner, TestConstants.ValidDateOfBirth);
         
         var request = new CreateDishRequestBuilder()
             .WithName(string.Empty)
@@ -451,7 +451,7 @@ public class DishControllerTests : IntegrationTestBase
     public async Task CreateDishForRestaurant_ForNonExistingRestaurant_ReturnsNotFound()
     {
         //Arrange
-        AuthenticateAsUser(TestConstants.ValidId, Roles.Owner, TestConstants.ValidDateOfBirth, TestConstants.ValidCountry);
+        AuthenticateAsUser(TestConstants.ValidId, Roles.Owner, TestConstants.ValidDateOfBirth);
         
         var request = new CreateDishRequestBuilder().Build();
         
@@ -483,7 +483,7 @@ public class DishControllerTests : IntegrationTestBase
         var restaurant = await SeedRestaurantAsync();
         var request = new CreateDishRequestBuilder().Build();
         
-        AuthenticateAsUser(restaurant.OwnerId + 1, Roles.Owner, TestConstants.ValidDateOfBirth, TestConstants.ValidCountry);
+        AuthenticateAsUser(restaurant.OwnerId + 1, Roles.Owner, TestConstants.ValidDateOfBirth);
         
         //Act
         var response = await Client.PostAsJsonAsync($"{RequestUri}/{restaurant.Id}/dishes", request);
@@ -513,7 +513,7 @@ public class DishControllerTests : IntegrationTestBase
         var restaurant = await SeedRestaurantAsync();
         var request = new CreateDishRequestBuilder().Build();
         
-        AuthenticateAsUser(restaurant.OwnerId, Roles.Owner, TestConstants.ValidDateOfBirth, TestConstants.ValidCountry);
+        AuthenticateAsUser(restaurant.OwnerId, Roles.Owner, TestConstants.ValidDateOfBirth);
         
         //Act
         var response = await Client.PostAsJsonAsync($"{RequestUri}/{restaurant.Id}/dishes", request);
@@ -553,7 +553,7 @@ public class DishControllerTests : IntegrationTestBase
         restaurant.Id++;
         var request = new UpdateDishRequestBuilder().Build();
         
-        AuthenticateAsUser(restaurant.OwnerId, Roles.Owner, TestConstants.ValidDateOfBirth, TestConstants.ValidCountry);
+        AuthenticateAsUser(restaurant.OwnerId, Roles.Owner, TestConstants.ValidDateOfBirth);
         
         //Act
         var response = await Client.PutAsJsonAsync($"{RequestUri}/{restaurant.Id}/dishes/{dish.Id}", request);
@@ -584,7 +584,7 @@ public class DishControllerTests : IntegrationTestBase
         var dish = await SeedDishAsync(restaurant.Id);
         var request = new UpdateDishRequestBuilder().Build();
         
-        AuthenticateAsUser(restaurant.OwnerId + 1, Roles.Owner, TestConstants.ValidDateOfBirth, TestConstants.ValidCountry);
+        AuthenticateAsUser(restaurant.OwnerId + 1, Roles.Owner, TestConstants.ValidDateOfBirth);
         
         //Act
         var response = await Client.PutAsJsonAsync($"{RequestUri}/{restaurant.Id}/dishes/{dish.Id}", request);
@@ -615,7 +615,7 @@ public class DishControllerTests : IntegrationTestBase
         var dish = await SeedDishAsync(restaurant.Id);
         var request = new UpdateDishRequestBuilder().Build();
         
-        AuthenticateAsUser(restaurant.OwnerId, Roles.Owner, TestConstants.ValidDateOfBirth, TestConstants.ValidCountry);
+        AuthenticateAsUser(restaurant.OwnerId, Roles.Owner, TestConstants.ValidDateOfBirth);
         
         //Act
         var response = await Client.PutAsJsonAsync($"{RequestUri}/{restaurant.Id}/dishes/{dish.Id}", request);
@@ -645,7 +645,7 @@ public class DishControllerTests : IntegrationTestBase
         var restaurant = await SeedRestaurantAsync();
         await SeedDishesAsync(restaurant.Id);
         
-        AuthenticateAsUser(restaurant.OwnerId, Roles.Owner, TestConstants.ValidDateOfBirth, TestConstants.ValidCountry);
+        AuthenticateAsUser(restaurant.OwnerId, Roles.Owner, TestConstants.ValidDateOfBirth);
         
         //Act
         var response = await Client.DeleteAsync($"{RequestUri}/{restaurant.Id}/dishes/");
@@ -668,7 +668,7 @@ public class DishControllerTests : IntegrationTestBase
         var restaurant = await SeedRestaurantAsync();
         var dish = await SeedDishAsync(restaurant.Id);
         
-        AuthenticateAsUser(restaurant.OwnerId, Roles.Owner, TestConstants.ValidDateOfBirth, TestConstants.ValidCountry);
+        AuthenticateAsUser(restaurant.OwnerId, Roles.Owner, TestConstants.ValidDateOfBirth);
         
         //Act
         var response = await Client.DeleteAsync($"{RequestUri}/{restaurant.Id}/dishes/{dish.Id}");

@@ -2,7 +2,7 @@ using AutoMapper;
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Restaurants.API.Models;
+using Restaurants.API.Models.User;
 using Restaurants.Application.Users;
 using Restaurants.Application.Users.Commands.UpdateCurrentUser;
 

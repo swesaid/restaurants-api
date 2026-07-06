@@ -1,4 +1,4 @@
-using Restaurants.API.Models;
+using Restaurants.API.Models.Dish;
 
 namespace Restaurants.IntegrationTests.TestData.Builders.ModelBuilders;
 

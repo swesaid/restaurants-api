@@ -1,5 +1,5 @@
 using AutoMapper;
-using Restaurants.API.Models;
+using Restaurants.API.Models.Dish;
 using Restaurants.Application.Dishes.Commands.CreateDishForRestaurant;
 using Restaurants.Application.Dishes.Commands.UpdateDishOfRestaurant;
 

@@ -19,11 +19,6 @@ public class RestaurantUserClaimsPrincipalFactory : UserClaimsPrincipalFactory<U
     {
         var id = await GenerateClaimsAsync(user);
 
-        if (!string.IsNullOrWhiteSpace(user.Country))
-        {
-            id.AddClaim(new Claim(AppClaimTypes.Country, user.Country));
-        }
-
         if (user.DateOfBirth is not null)
         {
             id.AddClaim(new Claim(AppClaimTypes.DateOfBirth, user.DateOfBirth.Value.ToString(AppClaimTypes.DateOfBirthFormat)));

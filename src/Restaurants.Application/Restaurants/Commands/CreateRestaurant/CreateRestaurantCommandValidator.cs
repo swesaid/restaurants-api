@@ -31,10 +31,10 @@ public class CreateRestaurantCommandValidator : AbstractValidator<CreateRestaura
 
         When(command => command.Address is not null, () =>
         {
-           RuleFor(command => command.Address!.PostalCode)
+           RuleFor(command => command.Address.PostalCode)
                 .Matches(DomainConstants.PostalCodeRegex)
                 .WithMessage("Please provide a valid postal code.")
-                .When(command => !string.IsNullOrWhiteSpace(command.Address!.PostalCode));
+                .When(command => !string.IsNullOrWhiteSpace(command.Address.PostalCode));
         });
     }
 }

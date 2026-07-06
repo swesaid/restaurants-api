@@ -1,6 +1,6 @@
 using Restaurants.Application.Restaurants.DTO;
 
-namespace Restaurants.API.Models;
+namespace Restaurants.API.Models.Restaurant;
 
 public class UpdateRestaurantRequest
 {

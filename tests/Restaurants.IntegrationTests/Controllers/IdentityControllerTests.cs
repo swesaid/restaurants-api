@@ -40,7 +40,7 @@ public class IdentityControllerTests : IntegrationTestBase
         //Arrange
         var request = new UpdateCurrentUserRequestBuilder().Build();
         
-        AuthenticateAsUser(TestConstants.ValidId, Roles.User, TestConstants.ValidDateOfBirth, TestConstants.ValidCountry);
+        AuthenticateAsUser(TestConstants.ValidId, Roles.User, TestConstants.ValidDateOfBirth);
         
         //Act
         var response = await Client.PatchAsJsonAsync($"{RequestUri}/me", request);
@@ -73,7 +73,7 @@ public class IdentityControllerTests : IntegrationTestBase
             ["Country"] = new[] { $"The country you provided is not valid." },
         };
         
-        AuthenticateAsUser(TestConstants.ValidId, Roles.User, TestConstants.ValidDateOfBirth, TestConstants.ValidCountry);
+        AuthenticateAsUser(TestConstants.ValidId, Roles.User, TestConstants.ValidDateOfBirth);
         
         //Act
         var response = await Client.PatchAsJsonAsync($"{RequestUri}/me", request);
@@ -121,7 +121,7 @@ public class IdentityControllerTests : IntegrationTestBase
             await db.SaveChangesAsync();
         });
         
-        AuthenticateAsUser(user.Id, Roles.User, TestConstants.ValidDateOfBirth, TestConstants.ValidCountry);
+        AuthenticateAsUser(user.Id, Roles.User, TestConstants.ValidDateOfBirth);
         
         //Act
         var response = await Client.PatchAsJsonAsync($"{RequestUri}/me", request);

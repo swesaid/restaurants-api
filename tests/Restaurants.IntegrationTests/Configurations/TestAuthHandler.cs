@@ -23,7 +23,6 @@ public class TestAuthHandler : AuthenticationHandler<AuthenticationSchemeOptions
         Context.Request.Headers.TryGetValue("X-Test-User-Id", out var userId);
         Context.Request.Headers.TryGetValue("X-Test-Role", out var role);
         Context.Request.Headers.TryGetValue("X-Test-Date-Of-Birth", out var dateOfBirth);
-        Context.Request.Headers.TryGetValue("X-Test-Country", out var country);
 
         if (string.IsNullOrWhiteSpace(userId))
         {
@@ -40,12 +39,7 @@ public class TestAuthHandler : AuthenticationHandler<AuthenticationSchemeOptions
         {
             claims.Add(new Claim(AppClaimTypes.DateOfBirth, parsedDate.ToString(AppClaimTypes.DateOfBirthFormat)));
         }
-
-        if (!string.IsNullOrWhiteSpace(country))
-        {
-            claims.Add(new Claim(AppClaimTypes.Country, country.ToString()));
-        }
-
+        
         var identity = new ClaimsIdentity(claims, AuthenticationScheme);
         var principal = new ClaimsPrincipal(identity);
         var ticket = new AuthenticationTicket(principal, AuthenticationScheme);

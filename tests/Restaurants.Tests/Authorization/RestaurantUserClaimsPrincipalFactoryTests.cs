@@ -27,7 +27,6 @@ public class RestaurantUserClaimsPrincipalFactoryTests
             Id = 1,
             Email = "test@test.com",
             UserName = "test",
-            Country = "TestCountry",
             DateOfBirth = new DateOnly(2000, 1, 1),
         };
         
@@ -43,14 +42,9 @@ public class RestaurantUserClaimsPrincipalFactoryTests
         var claimsPrincipal = await factory.CreateAsync(user);
         
         //Assert
-        Assert.Multiple(() =>
-        {
-            Assert.Contains(claimsPrincipal.Claims, claim => claim.Type == AppClaimTypes.Country && 
-                                                             claim.Value == user.Country);
-            
-            Assert.Contains(claimsPrincipal.Claims, claim => claim.Type == AppClaimTypes.DateOfBirth && 
-                                                             claim.Value == user.DateOfBirth.Value.ToString(AppClaimTypes.DateOfBirthFormat));
-        });
+        Assert.Contains(claimsPrincipal.Claims, 
+            claim => claim.Type == AppClaimTypes.DateOfBirth && 
+                     claim.Value == user.DateOfBirth.Value.ToString(AppClaimTypes.DateOfBirthFormat));
     }
     
     private static Mock<UserManager<User>> GetMockUserManager()
