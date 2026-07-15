@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
 using Restaurants.Domain.Common;
 using Restaurants.Domain.Entities;
 using Restaurants.Domain.Repositories;
@@ -61,5 +62,12 @@ internal class UserRepository : IUserRepository
         var identityResult = await _userManager.RemoveFromRoleAsync(user, role);
 
         return identityResult.ToResult();
+    }
+
+    public async Task<DateOnly?> GetDateOfBirthAsync(int userId, CancellationToken cancellationToken = default)
+    {
+        return await _userManager.Users.Where(u => u.Id == userId)
+                                       .Select(u => u.DateOfBirth)
+                                       .FirstOrDefaultAsync(cancellationToken);
     }
 }

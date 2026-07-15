@@ -3,6 +3,7 @@ using Moq;
 using Restaurants.Application.Users;
 using Restaurants.Domain.Constants;
 using Restaurants.Domain.Entities;
+using Restaurants.Domain.Repositories;
 using Restaurants.Infrastructure.Authorization.Services;
 
 namespace Restaurants.Tests.Authorization.Services;
@@ -11,18 +12,20 @@ public class RestaurantAuthorizationServiceTests
 {
     private readonly RestaurantAuthorizationService _sut;
     private readonly Mock<IUserContext>  _stubUserContext;
+    private readonly Mock<IUserRepository> _mockUserRepository;
 
     public RestaurantAuthorizationServiceTests()
     {
         _stubUserContext = new Mock<IUserContext>();
+        _mockUserRepository = new Mock<IUserRepository>();
         var dummyLogger = new Mock<ILogger<RestaurantAuthorizationService>>();
         
-        _sut = new RestaurantAuthorizationService(_stubUserContext.Object, dummyLogger.Object);
+        _sut = new RestaurantAuthorizationService(_stubUserContext.Object, dummyLogger.Object, _mockUserRepository.Object);
     }
 
     [Fact]
 
-    public void Authorize_ForNotAuthenticatedUser_ReturnsFalse()
+    public async Task Authorize_ForNotAuthenticatedUser_ReturnsFalse()
     {
         //Arrange
         var restaurant = new Restaurant {OwnerId = TestConstants.ValidId};
@@ -30,7 +33,7 @@ public class RestaurantAuthorizationServiceTests
         _stubUserContext.Setup(x => x.IsAuthenticated)
                         .Returns(false);
         //Act
-        var result = _sut.Authorize(restaurant);
+        var result = await _sut.AuthorizeAsync(restaurant, CancellationToken.None);
         
         //Assert
         Assert.False(result);
@@ -38,7 +41,7 @@ public class RestaurantAuthorizationServiceTests
     
     [Fact]
 
-    public void Authorize_ForMissingUserIdClaim_ReturnsFalse()
+    public async Task Authorize_ForMissingUserIdClaim_ReturnsFalse()
     {
         //Arrange
         var restaurant = new Restaurant {OwnerId = TestConstants.ValidId};
@@ -46,7 +49,7 @@ public class RestaurantAuthorizationServiceTests
         _stubUserContext.Setup(x => x.UserId)
                         .Returns((int?)null);
         //Act
-        var result = _sut.Authorize(restaurant);
+        var result = await _sut.AuthorizeAsync(restaurant, CancellationToken.None);
         
         //Assert
         Assert.False(result);
@@ -54,7 +57,7 @@ public class RestaurantAuthorizationServiceTests
 
     [Fact]
 
-    public void Authorize_ForUserWhoIsNotTheOwnerOfRestaurantOrAdmin_ReturnsFalse()
+    public async Task Authorize_ForUserWhoIsNotTheOwnerOfRestaurantOrAdmin_ReturnsFalse()
     {
         //Arrange
         var restaurant = new Restaurant {OwnerId = TestConstants.ValidId};
@@ -65,7 +68,7 @@ public class RestaurantAuthorizationServiceTests
         _stubUserContext.Setup(x => x.IsInRole(Roles.Admin))
                         .Returns(false);
         //Act
-        var result = _sut.Authorize(restaurant);
+        var result = await _sut.AuthorizeAsync(restaurant, CancellationToken.None);
         
         //Assert
         Assert.False(result);
@@ -73,7 +76,7 @@ public class RestaurantAuthorizationServiceTests
     
     [Fact]
 
-    public void Authorize_ForRestaurantOwner_ReturnsTrue()
+    public async Task Authorize_ForRestaurantOwner_ReturnsTrue()
     {
         //Arrange
         var restaurant = new Restaurant {OwnerId = TestConstants.ValidId};
@@ -87,7 +90,7 @@ public class RestaurantAuthorizationServiceTests
         _stubUserContext.Setup(x => x.IsInRole(Roles.Admin))
                         .Returns(false);
         //Act
-        var result = _sut.Authorize(restaurant);
+        var result = await _sut.AuthorizeAsync(restaurant);
         
         //Assert
         Assert.True(result);
@@ -95,7 +98,7 @@ public class RestaurantAuthorizationServiceTests
     
     [Fact]
 
-    public void Authorize_ForAdmin_ReturnsTrue()
+    public async Task Authorize_ForAdmin_ReturnsTrue()
     {
         //Arrange
         var restaurant = new Restaurant {OwnerId = TestConstants.ValidId};
@@ -109,7 +112,7 @@ public class RestaurantAuthorizationServiceTests
         _stubUserContext.Setup(x => x.IsInRole(Roles.Admin))
                         .Returns(true);
         //Act
-        var result = _sut.Authorize(restaurant);
+        var result = await _sut.AuthorizeAsync(restaurant);
         
         //Assert
         Assert.True(result);

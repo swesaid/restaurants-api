@@ -1,6 +1,7 @@
 using AutoMapper;
 using Microsoft.Extensions.Logging;
 using Moq;
+using Restaurants.Application.Restaurants;
 using Restaurants.Application.Restaurants.Commands.CreateRestaurant;
 using Restaurants.Domain.Entities;
 using Restaurants.Domain.Repositories;
@@ -12,16 +13,19 @@ public class CreateRestaurantCommandHandlerTests
     private readonly CreateRestaurantCommandHandler _cut;
     private readonly Mock<IRepository<Restaurant>> _mockRepository;
     private readonly Mock<IMapper> _mockMapper;
+    private readonly Mock<IRestaurantAuthorizationService> _stubAuthorizationService;
 
     public CreateRestaurantCommandHandlerTests()
     {
         _mockRepository = new Mock<IRepository<Restaurant>>();
         _mockMapper = new Mock<IMapper>();
-        var mockLogger = new Mock<ILogger<CreateRestaurantCommandHandler>>();
+        _stubAuthorizationService = new Mock<IRestaurantAuthorizationService>();
+        var dummyLogger = new Mock<ILogger<CreateRestaurantCommandHandler>>();
         
         _cut = new CreateRestaurantCommandHandler(_mockRepository.Object, 
                                                   _mockMapper.Object, 
-                                                  mockLogger.Object);
+                                                  dummyLogger.Object,
+                                                  _stubAuthorizationService.Object);
     }
 
     [Fact]

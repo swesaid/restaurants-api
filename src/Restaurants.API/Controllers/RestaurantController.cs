@@ -87,7 +87,7 @@ public class RestaurantController : ControllerBase
     /// <response code="400">If the request data is invalid (e.g. missing name, invalid email)</response>
     
     [HttpPost]
-    [Authorize(Roles = $"{Roles.Owner},{Roles.Admin}", Policy = PolicyNames.HasAllowedAgeRange)]
+    [Authorize(Roles = $"{Roles.Owner},{Roles.Admin}")]
     [ProducesResponseType(StatusCodes.Status201Created)]
     [ProducesResponseType(typeof(ValidationProblemDetails), StatusCodes.Status400BadRequest)]
     public async Task<IActionResult> CreateRestaurant([FromBody] CreateRestaurantRequest request, 
@@ -119,7 +119,7 @@ public class RestaurantController : ControllerBase
     /// <response code="404">If the restaurant with the given ID was not found</response>
     
     [HttpDelete("{restaurantId:int}")]
-    [Authorize(Roles = $"{Roles.Owner},{Roles.Admin}", Policy = PolicyNames.HasAllowedAgeRange)]
+    [Authorize(Roles = $"{Roles.Owner},{Roles.Admin}")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<IActionResult> DeleteRestaurant([FromRoute] int restaurantId, CancellationToken cancellationToken)
@@ -144,7 +144,7 @@ public class RestaurantController : ControllerBase
     /// <response code="400">If the update data is invalid</response>
 
     [HttpPatch("{restaurantId:int}")]
-    [Authorize(Roles = $"{Roles.Owner},{Roles.Admin}", Policy = PolicyNames.HasAllowedAgeRange)]
+    [Authorize(Roles = $"{Roles.Owner},{Roles.Admin}")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     [ProducesResponseType(typeof(ValidationProblemDetails), StatusCodes.Status400BadRequest)]

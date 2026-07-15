@@ -110,8 +110,8 @@ public class UpdateDishOfRestaurantCommandHandlerTests
             TestConstants.EmptyToken
         )).ReturnsAsync(dish);
         
-        _mockAuthorizationService.Setup(s => s.Authorize(It.IsAny<Restaurant>()))
-                                 .Returns(false);
+        _mockAuthorizationService.Setup(s => s.AuthorizeAsync(It.IsAny<Restaurant>(), CancellationToken.None))
+                                 .ReturnsAsync(false);
         //Act, Assert
         await Assert.ThrowsAsync<ForbiddenException>(async () =>
         {
@@ -143,8 +143,8 @@ public class UpdateDishOfRestaurantCommandHandlerTests
             TestConstants.EmptyToken
         )).ReturnsAsync(dish);
         
-        _mockAuthorizationService.Setup(s => s.Authorize(It.IsAny<Restaurant>()))
-                                 .Returns(true);
+        _mockAuthorizationService.Setup(s => s.AuthorizeAsync(It.IsAny<Restaurant>(), CancellationToken.None))
+                                 .ReturnsAsync(true);
         
         _mockMapper.Setup(m => m.Map(command, dish))
                    .Returns(dish);

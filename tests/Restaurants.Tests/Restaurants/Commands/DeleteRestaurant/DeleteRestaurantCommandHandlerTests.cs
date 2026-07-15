@@ -78,8 +78,8 @@ public class DeleteRestaurantCommandHandlerTests
             TestConstants.EmptyToken
         )).ReturnsAsync(restaurant);
         
-        _stubAuthorizationService.Setup(s => s.Authorize(It.IsAny<Restaurant>()))
-                                 .Returns(false);
+        _stubAuthorizationService.Setup(s => s.AuthorizeAsync(It.IsAny<Restaurant>(), CancellationToken.None))
+                                 .ReturnsAsync(false);
         //Act, Assert
         await Assert.ThrowsAsync<ForbiddenException>(async () =>
         {
@@ -102,8 +102,8 @@ public class DeleteRestaurantCommandHandlerTests
             TestConstants.EmptyToken
         )).ReturnsAsync(restaurant);
         
-        _stubAuthorizationService.Setup(s => s.Authorize(It.IsAny<Restaurant>()))
-                                 .Returns(true);
+        _stubAuthorizationService.Setup(s => s.AuthorizeAsync(It.IsAny<Restaurant>(), CancellationToken.None))
+                                 .ReturnsAsync(true);
         //Act
         await _cut.Handle(command, TestConstants.EmptyToken);
         

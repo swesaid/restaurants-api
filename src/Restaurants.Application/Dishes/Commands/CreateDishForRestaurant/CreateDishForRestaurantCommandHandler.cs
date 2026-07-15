@@ -42,7 +42,7 @@ public class CreateDishForRestaurantCommandHandler : IRequestHandler<CreateDishF
             throw new RestaurantNotFoundException(request.RestaurantId);
         }
         
-        if (!_authorizationService.Authorize(restaurant))
+        if (!await _authorizationService.AuthorizeAsync(restaurant, cancellationToken))
         {
             throw new ForbiddenException("You are not authorized to create a dish for this restaurant.");
         }
