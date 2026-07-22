@@ -11,4 +11,5 @@ public interface IUserRepository
     Task<Result> RemoveUserFromRoleAsync(User user, string role);
     Task<IEnumerable<string>> GetRolesAsync(User user);
     Task<DateOnly?> GetDateOfBirthAsync(int userId, CancellationToken cancellationToken = default);
+    Task<Result> RegisterAsync(User user, string password, bool isOwner, CancellationToken cancellationToken = default);
 }

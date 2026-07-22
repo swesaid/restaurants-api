@@ -3,6 +3,7 @@ using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Restaurants.API.Models.User;
+using Restaurants.Application.Identity.Commands.RegisterUser;
 using Restaurants.Application.Users;
 using Restaurants.Application.Users.Commands.UpdateCurrentUser;
 
@@ -49,5 +50,16 @@ public class IdentityController : ControllerBase
         
         await _mediator.Send(command, cancellationToken);
         return NoContent();
+    }
+    
+    [HttpPost("register")]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ValidationProblemDetails), StatusCodes.Status400BadRequest)]
+
+    public async Task<IActionResult> Register([FromBody] RegisterUserRequest request, CancellationToken cancellationToken)
+    {
+        var command = _mapper.Map<RegisterUserCommand>(request);
+        await _mediator.Send(command, cancellationToken);
+        return Ok();
     }
 }

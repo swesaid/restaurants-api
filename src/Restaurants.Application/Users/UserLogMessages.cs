@@ -24,4 +24,11 @@ internal static partial class UserLogMessages
         Message = "Updated user {UserId}")]
     
     internal static partial void LogCurrentUserUpdate(this ILogger logger, int userId);
+    
+    [LoggerMessage(
+        EventId = 1204, 
+        Level = LogLevel.Information, 
+        Message = "User {UserId} registered successfully with Email {Email}. IsOwner: {IsOwner}")]
+    
+    internal static partial void LogUserRegistrationSuccess(this ILogger logger, int userId, string email, bool isOwner);
 }
