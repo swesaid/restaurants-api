@@ -65,6 +65,7 @@ public class RestaurantController : ControllerBase
     [AllowAnonymous]
     [ProducesResponseType(typeof(RestaurantDetailsDto), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
+    
     public async Task<ActionResult<RestaurantDetailsDto>> GetRestaurantDetails([FromRoute] int restaurantId, CancellationToken cancellationToken)
     {
        var restaurant = await _mediator.Send(new GetRestaurantByIdQuery(restaurantId), cancellationToken);
@@ -89,6 +90,7 @@ public class RestaurantController : ControllerBase
     [Authorize(Roles = $"{Roles.Owner},{Roles.Admin}")]
     [ProducesResponseType(StatusCodes.Status201Created)]
     [ProducesResponseType(typeof(ValidationProblemDetails), StatusCodes.Status400BadRequest)]
+    
     public async Task<IActionResult> CreateRestaurant([FromBody] CreateRestaurantRequest request, 
                                                                  CancellationToken cancellationToken)
     {
@@ -121,6 +123,7 @@ public class RestaurantController : ControllerBase
     [Authorize(Roles = $"{Roles.Owner},{Roles.Admin}")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
+    
     public async Task<IActionResult> DeleteRestaurant([FromRoute] int restaurantId, CancellationToken cancellationToken)
     {
         await _mediator.Send(new DeleteRestaurantCommand(restaurantId), cancellationToken);
@@ -147,6 +150,7 @@ public class RestaurantController : ControllerBase
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     [ProducesResponseType(typeof(ValidationProblemDetails), StatusCodes.Status400BadRequest)]
+    
     public async Task<IActionResult> UpdateRestaurant([FromRoute] int restaurantId, 
                                                       [FromBody]  UpdateRestaurantRequest request,
                                                                   CancellationToken cancellationToken)

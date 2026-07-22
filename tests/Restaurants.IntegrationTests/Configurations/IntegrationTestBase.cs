@@ -1,7 +1,6 @@
 using System.Net.Http.Headers;
 using Microsoft.Extensions.DependencyInjection;
 using Respawn;
-using Restaurants.Infrastructure.Constants;
 using Restaurants.Infrastructure.Persistence;
 
 namespace Restaurants.IntegrationTests.Configurations;

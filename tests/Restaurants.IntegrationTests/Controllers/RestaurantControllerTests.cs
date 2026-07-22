@@ -115,22 +115,6 @@ public class RestaurantControllerTests : IntegrationTestBase
 
     [Fact]
 
-    public async Task CreateRestaurant_ForFailedAgeRangePolicy_ReturnsForbidden()
-    {
-        //Arrange
-        AuthenticateAsUser(TestConstants.ValidId, Roles.Owner);
-        
-        var request = new CreateRestaurantRequestBuilder().Build();
-        
-        //Act
-        var response = await Client.PostAsJsonAsync(RequestUri, request);
-        
-        //Assert
-        Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
-    }
-
-    [Fact]
-
     public async Task CreateRestaurant_ForInvalidInput_ReturnsBadRequest()
     {
         //Arrange
@@ -172,6 +156,46 @@ public class RestaurantControllerTests : IntegrationTestBase
             Assert.Equal("One or more validation failures have occurred.", problemDetails.Detail);
             Assert.Equivalent(expectedErrors, actualErrors);
         });
+    }
+
+    [Fact]
+
+    public async Task CreateRestaurant_ForOwnerNotAtLegalAge_ReturnsForbidden()
+    {
+        //Arrange
+        var category = new CategoryBuilder().Build();
+        var user = new UserBuilder().WithDateOfBirth(TestConstants.InvalidDateOfBirth).Build();
+        
+        await ExecuteDbContextAsync(async db =>
+        {
+            db.Categories.Add(category);
+            db.Users.Add(user);
+            await db.SaveChangesAsync();
+        });
+        
+        AuthenticateAsUser(user.Id, Roles.Owner);
+        
+        var request = new CreateRestaurantRequestBuilder().WithCategoryId(category.Id).Build();
+        
+        //Act
+        var response = await Client.PostAsJsonAsync(RequestUri, request);
+        var problemDetails = await response.Content.ReadFromJsonAsync<ProblemDetails>();
+        
+        //Assert
+        Assert.NotNull(problemDetails);
+        
+        Assert.Multiple(() =>
+        {
+            Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
+            Assert.StartsWith(TestConstants.JsonProblemContentType, response.Content.Headers.ContentType?.ToString());
+        });
+        
+        Assert.Multiple(() =>
+        {
+            Assert.Equal("Forbidden", problemDetails.Title);
+            Assert.Equal(StatusCodes.Status403Forbidden, problemDetails.Status);
+        });
+        
     }
 
     [Fact]
@@ -252,21 +276,6 @@ public class RestaurantControllerTests : IntegrationTestBase
         Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
     }
     
-    [Fact]
-
-    public async Task UpdateRestaurant_ForFailedAgeRangePolicy_ReturnsForbidden()
-    {
-        //Arrange
-        AuthenticateAsUser(TestConstants.ValidId, Roles.Owner);
-        
-        var request = new UpdateRestaurantRequestBuilder().Build();
-        
-        //Act
-        var response = await Client.PatchAsJsonAsync($"{RequestUri}/{TestConstants.ValidId}", request);
-        
-        //Assert
-        Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
-    }
     
     [Fact]
 
@@ -350,7 +359,7 @@ public class RestaurantControllerTests : IntegrationTestBase
 
     [Fact]
 
-    public async Task UpdateRestaurant_ForFailedAuthorization_ReturnsForbidden()
+    public async Task UpdateRestaurant_ForUserWhoIsNotTheOwnerOfRestaurant_ReturnsForbidden()
     {
         //Arrange
         var category = new CategoryBuilder().Build();
@@ -388,6 +397,48 @@ public class RestaurantControllerTests : IntegrationTestBase
             Assert.Equal(StatusCodes.Status403Forbidden, problemDetails.Status);
         });
     }
+    
+    [Fact]
+
+    public async Task UpdateRestaurant_ForOwnerNotAtLegalAge_ReturnsForbidden()
+    {
+        //Arrange
+        var category = new CategoryBuilder().Build();
+        var user = new UserBuilder().WithDateOfBirth(TestConstants.InvalidDateOfBirth).Build();
+        var restaurant = new RestaurantBuilder()
+            .WithCategory(category)
+            .WithOwner(user)
+            .Build();
+        
+        await ExecuteDbContextAsync(async db =>
+        {
+            db.Restaurants.Add(restaurant);
+            await db.SaveChangesAsync();
+        });
+        
+        AuthenticateAsUser(user.Id, Roles.Owner);
+        
+        var request = new UpdateRestaurantRequestBuilder().WithCategoryId(category.Id).Build();
+        
+        //Act
+        var response = await Client.PatchAsJsonAsync($"{RequestUri}/{restaurant.Id}", request);
+        var problemDetails = await response.Content.ReadFromJsonAsync<ProblemDetails>();
+        
+        //Assert
+        Assert.NotNull(problemDetails);
+        
+        Assert.Multiple(() =>
+        {
+            Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
+            Assert.StartsWith(TestConstants.JsonProblemContentType, response.Content.Headers.ContentType?.ToString());
+        });
+        
+        Assert.Multiple(() =>
+        {
+            Assert.Equal("Forbidden", problemDetails.Title);
+            Assert.Equal(StatusCodes.Status403Forbidden, problemDetails.Status);
+        });
+    }
 
     [Fact]
 
@@ -399,7 +450,6 @@ public class RestaurantControllerTests : IntegrationTestBase
         var restaurant = new RestaurantBuilder()
             .WithCategory(category)
             .WithOwner(user)
-            .WithDishes(2)
             .Build();
         
         await ExecuteDbContextAsync(async db =>
@@ -462,20 +512,6 @@ public class RestaurantControllerTests : IntegrationTestBase
     
     [Fact]
     
-    public async Task DeleteRestaurant_ForFailedAgeRangePolicy_ReturnsForbidden()
-    {
-        //Arrange
-        AuthenticateAsUser(TestConstants.ValidId, Roles.Owner);
-        
-        //Act
-        var response = await Client.DeleteAsync($"{RequestUri}/{TestConstants.ValidId}");
-        
-        //Assert
-        Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
-    }
-    
-    [Fact]
-    
     public async Task DeleteRestaurant_ForInvalidRestaurantId_ReturnsBadRequest()
     {
         //Arrange
@@ -522,7 +558,7 @@ public class RestaurantControllerTests : IntegrationTestBase
     
     [Fact]
     
-    public async Task DeleteRestaurant_ForFailedAuthorization_ReturnsForbidden()
+    public async Task DeleteRestaurant_ForUserWhoIsNotTheOwnerOfRestaurant_ReturnsForbidden()
     {
         //Arrange
         var category = new CategoryBuilder().Build();
@@ -551,6 +587,46 @@ public class RestaurantControllerTests : IntegrationTestBase
         {
             Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
             Assert.StartsWith(TestConstants.JsonProblemContentType, response.Content.Headers.ContentType?.ToString());
+            Assert.Equal("Forbidden", problemDetails.Title);
+            Assert.Equal(StatusCodes.Status403Forbidden, problemDetails.Status);
+        });
+    }
+    
+    [Fact]
+
+    public async Task DeleteRestaurant_ForOwnerNotAtLegalAge_ReturnsForbidden()
+    {
+        //Arrange
+        var category = new CategoryBuilder().Build();
+        var user = new UserBuilder().WithDateOfBirth(TestConstants.InvalidDateOfBirth).Build();
+        var restaurant = new RestaurantBuilder()
+            .WithCategory(category)
+            .WithOwner(user)
+            .Build();
+        
+        await ExecuteDbContextAsync(async db =>
+        {
+            db.Restaurants.Add(restaurant);
+            await db.SaveChangesAsync();
+        });
+        
+        AuthenticateAsUser(user.Id, Roles.Owner);
+        
+        //Act
+        var response = await Client.DeleteAsync($"{RequestUri}/{restaurant.Id}");
+        var problemDetails = await response.Content.ReadFromJsonAsync<ProblemDetails>();
+        
+        //Assert
+        Assert.NotNull(problemDetails);
+        
+        Assert.Multiple(() =>
+        {
+            Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
+            Assert.StartsWith(TestConstants.JsonProblemContentType, response.Content.Headers.ContentType?.ToString());
+        });
+        
+        Assert.Multiple(() =>
+        {
             Assert.Equal("Forbidden", problemDetails.Title);
             Assert.Equal(StatusCodes.Status403Forbidden, problemDetails.Status);
         });

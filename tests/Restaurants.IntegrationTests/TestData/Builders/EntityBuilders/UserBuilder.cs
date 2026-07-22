@@ -9,6 +9,7 @@ internal class UserBuilder
         UserName = "default@test.com",
         Email = "default@test.com",
         EmailConfirmed = true,
+        DateOfBirth = new DateOnly(1990, 1, 1),
         SecurityStamp = Guid.NewGuid().ToString(),
         ConcurrencyStamp = Guid.NewGuid().ToString()
     };
@@ -28,6 +29,12 @@ internal class UserBuilder
         
         return this;
     }
+
+    internal UserBuilder WithDateOfBirth(DateOnly dateOfBirth)
+    {
+        _user.DateOfBirth = dateOfBirth;
+        return this;
+    }    
     
     internal User Build() => _user;
 }

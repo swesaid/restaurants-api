@@ -386,22 +386,6 @@ public class DishControllerTests : IntegrationTestBase
     
     [Fact]
 
-    public async Task CreateDishForRestaurant_ForFailedAgeRangePolicy_ReturnsForbidden()
-    {
-        //Arrange
-        AuthenticateAsUser(TestConstants.ValidId, Roles.Owner);
-        
-        var request = new CreateDishRequestBuilder().Build();
-        
-        //Act
-        var response = await Client.PostAsJsonAsync($"{RequestUri}/{TestConstants.ValidId}/dishes", request);
-        
-        //Assert
-        Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
-    }
-    
-    [Fact]
-
     public async Task CreateDishForRestaurant_ForInvalidInput_ReturnsBadRequest()
     {
         //Arrange
@@ -477,13 +461,55 @@ public class DishControllerTests : IntegrationTestBase
 
     [Fact]
 
-    public async Task CreateDishForRestaurant_ForFailedAuthorization_ReturnsForbidden()
+    public async Task CreateDishForRestaurant_ForUserWhoIsNotTheOwnerOfRestaurant_ReturnsForbidden()
     {
         //Arrange
         var restaurant = await SeedRestaurantAsync();
         var request = new CreateDishRequestBuilder().Build();
         
         AuthenticateAsUser(restaurant.OwnerId + 1, Roles.Owner);
+        
+        //Act
+        var response = await Client.PostAsJsonAsync($"{RequestUri}/{restaurant.Id}/dishes", request);
+        var problemDetails = await response.Content.ReadFromJsonAsync<ProblemDetails>();
+
+        //Assert
+        Assert.NotNull(problemDetails);
+        
+        Assert.Multiple(() =>
+        {
+            Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
+            Assert.StartsWith(TestConstants.JsonProblemContentType, response.Content.Headers.ContentType?.ToString());
+        });
+        
+        Assert.Multiple(() =>
+        {
+            Assert.Equal("Forbidden", problemDetails.Title);
+            Assert.Equal(StatusCodes.Status403Forbidden, problemDetails.Status);
+        });
+    }
+
+    [Fact] 
+    
+    public async Task CreateDishForRestaurant_ForOwnerNotAtLegalAge_ReturnsForbidden()
+    {
+        //Arrange
+        var category = new CategoryBuilder().Build();
+        var user = new UserBuilder().WithDateOfBirth(TestConstants.InvalidDateOfBirth).Build();
+        var restaurant = new RestaurantBuilder()
+            .WithCategory(category)
+            .WithOwner(user)
+            .Build();
+        
+        await ExecuteDbContextAsync(async db =>
+        {
+            db.Restaurants.Add(restaurant);
+            await db.SaveChangesAsync();
+        });
+        
+        var request = new CreateDishRequestBuilder().Build();
+        
+        AuthenticateAsUser(restaurant.OwnerId, Roles.Owner);
         
         //Act
         var response = await Client.PostAsJsonAsync($"{RequestUri}/{restaurant.Id}/dishes", request);
@@ -577,7 +603,7 @@ public class DishControllerTests : IntegrationTestBase
 
     [Fact]
 
-    public async Task UpdateDishFor_ForFailedAuthorization_ReturnsForbidden()
+    public async Task UpdateDishFor_ForUserWhoIsNotTheOwnerOfRestaurant_ReturnsForbidden()
     {
         //Arrange
         var restaurant = await SeedRestaurantAsync();
@@ -585,6 +611,50 @@ public class DishControllerTests : IntegrationTestBase
         var request = new UpdateDishRequestBuilder().Build();
         
         AuthenticateAsUser(restaurant.OwnerId + 1, Roles.Owner);
+        
+        //Act
+        var response = await Client.PutAsJsonAsync($"{RequestUri}/{restaurant.Id}/dishes/{dish.Id}", request);
+        var problemDetails = await response.Content.ReadFromJsonAsync<ProblemDetails>();
+        
+        //Assert
+        Assert.NotNull(problemDetails);
+        
+        Assert.Multiple(() =>
+        {
+            Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
+            Assert.StartsWith(TestConstants.JsonProblemContentType, response.Content.Headers.ContentType?.ToString());
+        });
+        
+        Assert.Multiple(() =>
+        {
+            Assert.Equal("Forbidden", problemDetails.Title);
+            Assert.Equal(StatusCodes.Status403Forbidden, problemDetails.Status);
+        });
+    }
+    
+    [Fact]
+
+    public async Task UpdateDishFor_ForOwnerNotAtLegalAge_ReturnsForbidden()
+    {
+        //Arrange
+        var category = new CategoryBuilder().Build();
+        var user = new UserBuilder().WithDateOfBirth(TestConstants.InvalidDateOfBirth).Build();
+        var restaurant = new RestaurantBuilder()
+            .WithCategory(category)
+            .WithOwner(user)
+            .Build();
+        
+        await ExecuteDbContextAsync(async db =>
+        {
+            db.Restaurants.Add(restaurant);
+            await db.SaveChangesAsync();
+        });
+        
+        var dish = await SeedDishAsync(restaurant.Id);
+        
+        var request = new UpdateDishRequestBuilder().Build();
+        
+        AuthenticateAsUser(restaurant.OwnerId, Roles.Owner);
         
         //Act
         var response = await Client.PutAsJsonAsync($"{RequestUri}/{restaurant.Id}/dishes/{dish.Id}", request);
