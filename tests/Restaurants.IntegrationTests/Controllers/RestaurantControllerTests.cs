@@ -102,7 +102,7 @@ public class RestaurantControllerTests : IntegrationTestBase
     public async Task CreateRestaurant_ForRegularUsers_ReturnsForbidden()
     {
         //Arrange
-        AuthenticateAsUser(TestConstants.ValidId, Roles.User, TestConstants.ValidDateOfBirth);
+        AuthenticateAsUser(TestConstants.ValidId, Roles.User);
         
         var request = new CreateRestaurantRequestBuilder().Build();
         
@@ -118,7 +118,7 @@ public class RestaurantControllerTests : IntegrationTestBase
     public async Task CreateRestaurant_ForFailedAgeRangePolicy_ReturnsForbidden()
     {
         //Arrange
-        AuthenticateAsUser(TestConstants.ValidId, Roles.Owner, TestConstants.InvalidDateOfBirth);
+        AuthenticateAsUser(TestConstants.ValidId, Roles.Owner);
         
         var request = new CreateRestaurantRequestBuilder().Build();
         
@@ -134,7 +134,7 @@ public class RestaurantControllerTests : IntegrationTestBase
     public async Task CreateRestaurant_ForInvalidInput_ReturnsBadRequest()
     {
         //Arrange
-        AuthenticateAsUser(TestConstants.ValidId, Roles.Owner, TestConstants.ValidDateOfBirth);
+        AuthenticateAsUser(TestConstants.ValidId, Roles.Owner);
         
         var request = new CreateRestaurantRequestBuilder()
             .WithName(string.Empty)
@@ -189,7 +189,7 @@ public class RestaurantControllerTests : IntegrationTestBase
             await db.SaveChangesAsync();
         });
         
-        AuthenticateAsUser(user.Id, Roles.Owner, TestConstants.ValidDateOfBirth);
+        AuthenticateAsUser(user.Id, Roles.Owner);
         
         var request = new CreateRestaurantRequestBuilder()
             .WithCategoryId(category.Id)
@@ -241,7 +241,7 @@ public class RestaurantControllerTests : IntegrationTestBase
     public async Task UpdateRestaurant_ForRegularUsers_ReturnsForbidden()
     {
         //Arrange
-        AuthenticateAsUser(TestConstants.ValidId, Roles.User, TestConstants.ValidDateOfBirth);
+        AuthenticateAsUser(TestConstants.ValidId, Roles.User);
         
         var request = new UpdateRestaurantRequestBuilder().Build();
         
@@ -257,7 +257,7 @@ public class RestaurantControllerTests : IntegrationTestBase
     public async Task UpdateRestaurant_ForFailedAgeRangePolicy_ReturnsForbidden()
     {
         //Arrange
-        AuthenticateAsUser(TestConstants.ValidId, Roles.Owner, TestConstants.InvalidDateOfBirth);
+        AuthenticateAsUser(TestConstants.ValidId, Roles.Owner);
         
         var request = new UpdateRestaurantRequestBuilder().Build();
         
@@ -273,7 +273,7 @@ public class RestaurantControllerTests : IntegrationTestBase
     public async Task UpdateRestaurant_ForInvalidInput_ReturnsBadRequest()
     {
         //Arrange
-        AuthenticateAsUser(TestConstants.ValidId, Roles.Owner, TestConstants.ValidDateOfBirth);
+        AuthenticateAsUser(TestConstants.ValidId, Roles.Owner);
         
         var request = new UpdateRestaurantRequestBuilder()
             .WithName(string.Empty)
@@ -326,7 +326,7 @@ public class RestaurantControllerTests : IntegrationTestBase
             await db.SaveChangesAsync();
         });
         
-        AuthenticateAsUser(TestConstants.ValidId, Roles.Owner, TestConstants.ValidDateOfBirth);
+        AuthenticateAsUser(TestConstants.ValidId, Roles.Owner);
 
         var request = new UpdateRestaurantRequestBuilder()
             .WithCategoryId(category.Id)
@@ -367,7 +367,7 @@ public class RestaurantControllerTests : IntegrationTestBase
             await db.SaveChangesAsync();
         });
         
-        AuthenticateAsUser(user.Id + 1, Roles.Owner, TestConstants.ValidDateOfBirth);
+        AuthenticateAsUser(user.Id + 1, Roles.Owner);
         
         var request = new UpdateRestaurantRequestBuilder()
             .WithCategoryId(category.Id)
@@ -408,7 +408,7 @@ public class RestaurantControllerTests : IntegrationTestBase
             await db.SaveChangesAsync();
         });
         
-        AuthenticateAsUser(user.Id, Roles.Owner, TestConstants.ValidDateOfBirth);
+        AuthenticateAsUser(user.Id, Roles.Owner);
         
         var request = new UpdateRestaurantRequestBuilder()
             .WithCategoryId(category.Id)
@@ -451,7 +451,7 @@ public class RestaurantControllerTests : IntegrationTestBase
     public async Task DeleteRestaurant_ForRegularUsers_ReturnsForbidden()
     {
         //Arrange
-        AuthenticateAsUser(TestConstants.ValidId, Roles.User, TestConstants.ValidDateOfBirth);
+        AuthenticateAsUser(TestConstants.ValidId, Roles.User);
         
         //Act
         var response = await Client.DeleteAsync($"{RequestUri}/{TestConstants.ValidId}");
@@ -465,7 +465,7 @@ public class RestaurantControllerTests : IntegrationTestBase
     public async Task DeleteRestaurant_ForFailedAgeRangePolicy_ReturnsForbidden()
     {
         //Arrange
-        AuthenticateAsUser(TestConstants.ValidId, Roles.Owner, TestConstants.InvalidDateOfBirth);
+        AuthenticateAsUser(TestConstants.ValidId, Roles.Owner);
         
         //Act
         var response = await Client.DeleteAsync($"{RequestUri}/{TestConstants.ValidId}");
@@ -479,7 +479,7 @@ public class RestaurantControllerTests : IntegrationTestBase
     public async Task DeleteRestaurant_ForInvalidRestaurantId_ReturnsBadRequest()
     {
         //Arrange
-        AuthenticateAsUser(TestConstants.ValidId, Roles.Owner, TestConstants.ValidDateOfBirth);
+        AuthenticateAsUser(TestConstants.ValidId, Roles.Owner);
         
         //Act
         var response = await Client.DeleteAsync($"{RequestUri}/{-TestConstants.ValidId}");
@@ -502,7 +502,7 @@ public class RestaurantControllerTests : IntegrationTestBase
     public async Task DeleteRestaurant_ForNonExistingRestaurant_ReturnsNotFound()
     {
         //Arrange
-        AuthenticateAsUser(TestConstants.ValidId, Roles.Owner, TestConstants.ValidDateOfBirth);
+        AuthenticateAsUser(TestConstants.ValidId, Roles.Owner);
         
         //Act
         var response = await Client.DeleteAsync($"{RequestUri}/{TestConstants.ValidId}");
@@ -538,7 +538,7 @@ public class RestaurantControllerTests : IntegrationTestBase
             await db.SaveChangesAsync();
         });
         
-        AuthenticateAsUser(user.Id + 1, Roles.Owner, TestConstants.ValidDateOfBirth);
+        AuthenticateAsUser(user.Id + 1, Roles.Owner);
         
         //Act
         var response = await Client.DeleteAsync($"{RequestUri}/{restaurant.Id}");
@@ -574,7 +574,7 @@ public class RestaurantControllerTests : IntegrationTestBase
             await db.SaveChangesAsync();
         });
         
-        AuthenticateAsUser(user.Id, Roles.Admin, TestConstants.ValidDateOfBirth);
+        AuthenticateAsUser(user.Id, Roles.Admin);
         
         //Act
         var response = await Client.DeleteAsync($"{RequestUri}/{restaurant.Id}");

@@ -11,16 +11,16 @@ namespace Restaurants.Tests.Dishes.Queries;
 public class GetDishOfRestaurantByIdQueryHandlerTests
 {
     private readonly GetDishOfRestaurantByIdQueryHandler _cut;
-    private readonly Mock<IDishRepository> _mockDishRepository;
-    private readonly Mock<IMapper> _mockMapper;
+    private readonly Mock<IDishRepository> _stubDishRepository;
+    private readonly Mock<IMapper> _stubMapper;
 
     public GetDishOfRestaurantByIdQueryHandlerTests()
     {
-        _mockDishRepository = new Mock<IDishRepository>();
-        _mockMapper = new Mock<IMapper>();
+        _stubDishRepository = new Mock<IDishRepository>();
+        _stubMapper = new Mock<IMapper>();
         
-        _cut = new GetDishOfRestaurantByIdQueryHandler(_mockDishRepository.Object, 
-                                                       _mockMapper.Object);
+        _cut = new GetDishOfRestaurantByIdQueryHandler(_stubDishRepository.Object, 
+                                                       _stubMapper.Object);
     }
     
     [Theory]
@@ -48,7 +48,7 @@ public class GetDishOfRestaurantByIdQueryHandlerTests
         //Arrange
         var command = new GetDishOfRestaurantByIdQuery(TestConstants.ValidId, TestConstants.ValidId);
         
-        _mockDishRepository.Setup(r => r.GetByIdAsync(
+        _stubDishRepository.Setup(r => r.GetByIdAsync(
             command.RestaurantId,
             It.IsAny<Func<IQueryable<Dish>, IQueryable<Dish>>>(),
             false,
@@ -70,7 +70,7 @@ public class GetDishOfRestaurantByIdQueryHandlerTests
         var command = new GetDishOfRestaurantByIdQuery(TestConstants.ValidId, TestConstants.ValidId);
         var dish = new Dish { RestaurantId = command.RestaurantId + 1, Restaurant = new Restaurant()};
         
-        _mockDishRepository.Setup(r => r.GetByIdAsync(
+        _stubDishRepository.Setup(r => r.GetByIdAsync(
             command.RestaurantId,
             It.IsAny<Func<IQueryable<Dish>, IQueryable<Dish>>>(),
             false,
@@ -98,14 +98,14 @@ public class GetDishOfRestaurantByIdQueryHandlerTests
 
         var dishDto = new DishDto { Id = dish.Id };
         
-        _mockDishRepository.Setup(r => r.GetByIdAsync(
+        _stubDishRepository.Setup(r => r.GetByIdAsync(
             command.RestaurantId,
             It.IsAny<Func<IQueryable<Dish>, IQueryable<Dish>>>(),
             false,
             TestConstants.EmptyToken
         )).ReturnsAsync(dish);
 
-        _mockMapper.Setup(m => m.Map<DishDto>(dish))
+        _stubMapper.Setup(m => m.Map<DishDto>(dish))
                    .Returns(dishDto);
         
         //Act

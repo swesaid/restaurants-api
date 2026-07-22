@@ -14,20 +14,20 @@ public class UpdateDishOfRestaurantCommandHandlerTests
 {
     private readonly UpdateDishOfRestaurantCommandHandler _cut;
     private readonly Mock<IDishRepository> _mockDishRepository;
-    private readonly Mock<IMapper> _mockMapper;
-    private readonly Mock<IRestaurantAuthorizationService> _mockAuthorizationService;
+    private readonly Mock<IMapper> _stubMapper;
+    private readonly Mock<IRestaurantAuthorizationService> _stubAuthorizationService;
 
     public UpdateDishOfRestaurantCommandHandlerTests()
     {
         _mockDishRepository = new Mock<IDishRepository>();
-        _mockMapper = new Mock<IMapper>();
-        _mockAuthorizationService = new Mock<IRestaurantAuthorizationService>();
-        var mockLogger = new Mock<ILogger<UpdateDishOfRestaurantCommandHandler>>();
+        _stubMapper = new Mock<IMapper>();
+        _stubAuthorizationService = new Mock<IRestaurantAuthorizationService>();
+        var dummyLogger = new Mock<ILogger<UpdateDishOfRestaurantCommandHandler>>();
         
         _cut = new UpdateDishOfRestaurantCommandHandler(_mockDishRepository.Object, 
-                                                        _mockMapper.Object, 
-                                                        mockLogger.Object, 
-                                                        _mockAuthorizationService.Object);
+                                                        _stubMapper.Object, 
+                                                        dummyLogger.Object, 
+                                                        _stubAuthorizationService.Object);
     }
     
     [Fact]
@@ -110,7 +110,7 @@ public class UpdateDishOfRestaurantCommandHandlerTests
             TestConstants.EmptyToken
         )).ReturnsAsync(dish);
         
-        _mockAuthorizationService.Setup(s => s.AuthorizeAsync(It.IsAny<Restaurant>(), CancellationToken.None))
+        _stubAuthorizationService.Setup(s => s.AuthorizeAsync(It.IsAny<Restaurant>(), CancellationToken.None))
                                  .ReturnsAsync(false);
         //Act, Assert
         await Assert.ThrowsAsync<ForbiddenException>(async () =>
@@ -143,10 +143,10 @@ public class UpdateDishOfRestaurantCommandHandlerTests
             TestConstants.EmptyToken
         )).ReturnsAsync(dish);
         
-        _mockAuthorizationService.Setup(s => s.AuthorizeAsync(It.IsAny<Restaurant>(), CancellationToken.None))
+        _stubAuthorizationService.Setup(s => s.AuthorizeAsync(It.IsAny<Restaurant>(), CancellationToken.None))
                                  .ReturnsAsync(true);
         
-        _mockMapper.Setup(m => m.Map(command, dish))
+        _stubMapper.Setup(m => m.Map(command, dish))
                    .Returns(dish);
         
         //Act

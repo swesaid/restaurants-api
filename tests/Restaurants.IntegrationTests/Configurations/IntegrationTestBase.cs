@@ -47,7 +47,7 @@ public abstract class IntegrationTestBase : IAsyncLifetime
         await action(dbContext);
     }
     
-    protected void AuthenticateAsUser(int userId, string role, DateOnly dateOfBirth)
+    protected void AuthenticateAsUser(int userId, string role)
     {
         Client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue(TestAuthHandler.AuthenticationScheme);
         
@@ -56,9 +56,6 @@ public abstract class IntegrationTestBase : IAsyncLifetime
 
         Client.DefaultRequestHeaders.Remove("X-Test-Role");
         Client.DefaultRequestHeaders.Add("X-Test-Role", role);
-        
-        Client.DefaultRequestHeaders.Remove("X-Test-Date-Of-Birth");
-        Client.DefaultRequestHeaders.Add("X-Test-Date-Of-Birth", dateOfBirth.ToString(AppClaimTypes.DateOfBirthFormat));
     }
     
     public Task DisposeAsync()

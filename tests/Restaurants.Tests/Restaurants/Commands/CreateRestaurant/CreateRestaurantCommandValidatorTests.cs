@@ -8,12 +8,12 @@ namespace Restaurants.Tests.Restaurants.Commands.CreateRestaurant;
 public class CreateRestaurantCommandValidatorTests
 {
     private readonly CreateRestaurantCommandValidator _cut;
-    private readonly Mock<IRepository<Category>> _repositoryMock;
+    private readonly Mock<IRepository<Category>> _stubCategoryRepository;
 
     public CreateRestaurantCommandValidatorTests()
     {
-        _repositoryMock = new Mock<IRepository<Category>>();
-        _cut = new CreateRestaurantCommandValidator(_repositoryMock.Object);
+        _stubCategoryRepository = new Mock<IRepository<Category>>();
+        _cut = new CreateRestaurantCommandValidator(_stubCategoryRepository.Object);
     }
 
     [Fact]
@@ -27,8 +27,8 @@ public class CreateRestaurantCommandValidatorTests
             CategoryId = TestConstants.ValidId,
         };
         
-        _repositoryMock.Setup(r => r.ExistsAsync(It.IsAny<int>(), TestConstants.EmptyToken))
-                       .ReturnsAsync(true);
+        _stubCategoryRepository.Setup(r => r.ExistsAsync(It.IsAny<int>(), TestConstants.EmptyToken))
+                               .ReturnsAsync(true);
         //Act
         var result = await _cut.ValidateAsync(command, TestConstants.EmptyToken);
         
@@ -51,8 +51,8 @@ public class CreateRestaurantCommandValidatorTests
             CategoryId = TestConstants.ValidId,
         };
         
-        _repositoryMock.Setup(r => r.ExistsAsync(command.CategoryId, TestConstants.EmptyToken))
-                       .ReturnsAsync(false);
+        _stubCategoryRepository.Setup(r => r.ExistsAsync(command.CategoryId, TestConstants.EmptyToken))
+                               .ReturnsAsync(false);
         //Act
         var result = await _cut.ValidateAsync(command, TestConstants.EmptyToken);
         
@@ -72,8 +72,8 @@ public class CreateRestaurantCommandValidatorTests
         //Arrange
         var command = new CreateRestaurantCommand();
         
-        _repositoryMock.Setup(r => r.ExistsAsync(It.IsAny<int>(), TestConstants.EmptyToken))
-                       .ReturnsAsync(It.IsAny<bool>());
+        _stubCategoryRepository.Setup(r => r.ExistsAsync(It.IsAny<int>(), TestConstants.EmptyToken))
+                               .ReturnsAsync(It.IsAny<bool>());
         
         //Act
         var result = await _cut.ValidateAsync(command, TestConstants.EmptyToken);

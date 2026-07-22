@@ -13,20 +13,20 @@ public class DeleteAllDishesOfRestaurantCommandHandlerTests
 {
     private readonly DeleteAllDishesOfRestaurantCommandHandler _cut;
     private readonly Mock<IDishRepository> _mockDishRepository;
-    private readonly Mock<IRepository<Restaurant>> _mockRestaurantRepository;
-    private readonly Mock<IRestaurantAuthorizationService> _mockAuthorizationService;
+    private readonly Mock<IRepository<Restaurant>> _stubRestaurantRepository;
+    private readonly Mock<IRestaurantAuthorizationService> _stubAuthorizationService;
 
     public DeleteAllDishesOfRestaurantCommandHandlerTests()
     {
         _mockDishRepository = new Mock<IDishRepository>();
-        _mockRestaurantRepository = new Mock<IRepository<Restaurant>>();
-        _mockAuthorizationService = new Mock<IRestaurantAuthorizationService>();
-        var mockLogger = new Mock<ILogger<DeleteAllDishesOfRestaurantCommandHandler>>();
+        _stubRestaurantRepository = new Mock<IRepository<Restaurant>>();
+        _stubAuthorizationService = new Mock<IRestaurantAuthorizationService>();
+        var dummyLogger = new Mock<ILogger<DeleteAllDishesOfRestaurantCommandHandler>>();
         
         _cut = new DeleteAllDishesOfRestaurantCommandHandler(_mockDishRepository.Object, 
-                                                             _mockRestaurantRepository.Object, 
-                                                             mockLogger.Object, 
-                                                             _mockAuthorizationService.Object);
+                                                             _stubRestaurantRepository.Object, 
+                                                             dummyLogger.Object, 
+                                                             _stubAuthorizationService.Object);
     }
 
     [Theory]
@@ -52,7 +52,7 @@ public class DeleteAllDishesOfRestaurantCommandHandlerTests
         //Arrange
         var command = new DeleteAllDishesOfRestaurantCommand(TestConstants.ValidId);
 
-        _mockRestaurantRepository.Setup(r => r.GetByIdAsync(
+        _stubRestaurantRepository.Setup(r => r.GetByIdAsync(
             command.RestaurantId,
             It.IsAny<Func<IQueryable<Restaurant>, IQueryable<Restaurant>>>(),
             false,
@@ -74,14 +74,14 @@ public class DeleteAllDishesOfRestaurantCommandHandlerTests
         var command = new DeleteAllDishesOfRestaurantCommand(TestConstants.ValidId);
         var restaurant = new Restaurant { Id = command.RestaurantId };
 
-        _mockRestaurantRepository.Setup(r => r.GetByIdAsync(
+        _stubRestaurantRepository.Setup(r => r.GetByIdAsync(
             command.RestaurantId,
             It.IsAny<Func<IQueryable<Restaurant>, IQueryable<Restaurant>>>(),
             false,
             TestConstants.EmptyToken
         )).ReturnsAsync(restaurant);
 
-        _mockAuthorizationService.Setup(s => s.AuthorizeAsync(It.IsAny<Restaurant>(), CancellationToken.None))
+        _stubAuthorizationService.Setup(s => s.AuthorizeAsync(It.IsAny<Restaurant>(), CancellationToken.None))
                                  .ReturnsAsync(false);
         //Act, Assert
         await Assert.ThrowsAsync<ForbiddenException>(async () =>
@@ -98,14 +98,14 @@ public class DeleteAllDishesOfRestaurantCommandHandlerTests
         var command = new DeleteAllDishesOfRestaurantCommand(TestConstants.ValidId);
         var restaurant = new Restaurant { Id = command.RestaurantId };
 
-        _mockRestaurantRepository.Setup(r => r.GetByIdAsync(
+        _stubRestaurantRepository.Setup(r => r.GetByIdAsync(
             command.RestaurantId,
             It.IsAny<Func<IQueryable<Restaurant>, IQueryable<Restaurant>>>(),
             false,
             TestConstants.EmptyToken
         )).ReturnsAsync(restaurant);
 
-        _mockAuthorizationService.Setup(s => s.AuthorizeAsync(It.IsAny<Restaurant>(), CancellationToken.None))
+        _stubAuthorizationService.Setup(s => s.AuthorizeAsync(It.IsAny<Restaurant>(), CancellationToken.None))
                                  .ReturnsAsync(true);
         //Act
         await _cut.Handle(command, TestConstants.EmptyToken);

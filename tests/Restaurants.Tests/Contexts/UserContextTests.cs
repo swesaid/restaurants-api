@@ -10,12 +10,12 @@ namespace Restaurants.Tests.Contexts;
 public class UserContextTests
 {
     private readonly UserContext _cut;
-    private readonly Mock<IHttpContextAccessor> _mockHttpContextAccessor;
+    private readonly Mock<IHttpContextAccessor> _stubHttpContextAccessor;
 
     public UserContextTests()
     {
-        _mockHttpContextAccessor = new Mock<IHttpContextAccessor>();
-        _cut = new UserContext(_mockHttpContextAccessor.Object);
+        _stubHttpContextAccessor = new Mock<IHttpContextAccessor>();
+        _cut = new UserContext(_stubHttpContextAccessor.Object);
     }
     
     [Fact]
@@ -30,7 +30,7 @@ public class UserContextTests
         
         var httpContext = new DefaultHttpContext { User = claimsPrincipal };
        
-        _mockHttpContextAccessor.Setup(x => x.HttpContext)
+        _stubHttpContextAccessor.Setup(x => x.HttpContext)
                                 .Returns(httpContext);
         // Act
         var result = _cut.UserId;
@@ -54,7 +54,7 @@ public class UserContextTests
         
         var httpContext = new DefaultHttpContext { User = claimsPrincipal };
        
-        _mockHttpContextAccessor.Setup(x => x.HttpContext)
+        _stubHttpContextAccessor.Setup(x => x.HttpContext)
                                 .Returns(httpContext);
         // Act
         var result = _cut.UserId;
@@ -78,7 +78,7 @@ public class UserContextTests
         
         var httpContext = new DefaultHttpContext { User = claimsPrincipal };
        
-        _mockHttpContextAccessor.Setup(x => x.HttpContext)
+        _stubHttpContextAccessor.Setup(x => x.HttpContext)
                                 .Returns(httpContext);
         // Act
         var result = _cut.UserId;
@@ -103,7 +103,7 @@ public class UserContextTests
         
         var httpContext = new DefaultHttpContext { User = claimsPrincipal };
        
-        _mockHttpContextAccessor.Setup(x => x.HttpContext)
+        _stubHttpContextAccessor.Setup(x => x.HttpContext)
                                 .Returns(httpContext);
         // Act
         var result = _cut.UserEmail;
@@ -129,7 +129,7 @@ public class UserContextTests
         
         var httpContext = new DefaultHttpContext { User = claimsPrincipal };
        
-        _mockHttpContextAccessor.Setup(x => x.HttpContext)
+        _stubHttpContextAccessor.Setup(x => x.HttpContext)
                                 .Returns(httpContext);
         // Act
         var result = _cut.UserEmail;
@@ -152,7 +152,7 @@ public class UserContextTests
         
         var httpContext = new DefaultHttpContext { User = claimsPrincipal };
         
-        _mockHttpContextAccessor.Setup(x => x.HttpContext)
+        _stubHttpContextAccessor.Setup(x => x.HttpContext)
                                 .Returns(httpContext);
         //Act
         var result = _cut.IsAuthenticated;
@@ -171,7 +171,7 @@ public class UserContextTests
         
         var httpContext = new DefaultHttpContext { User = claimsPrincipal };
         
-        _mockHttpContextAccessor.Setup(x => x.HttpContext)
+        _stubHttpContextAccessor.Setup(x => x.HttpContext)
                                 .Returns(httpContext);
         //Act
         var result = _cut.IsAuthenticated;
@@ -192,7 +192,7 @@ public class UserContextTests
         
         var httpContext = new DefaultHttpContext { User = claimsPrincipal };
        
-        _mockHttpContextAccessor.Setup(x => x.HttpContext)
+        _stubHttpContextAccessor.Setup(x => x.HttpContext)
                                 .Returns(httpContext);
         // Act
         var result = _cut.DateOfBirth;
@@ -216,7 +216,7 @@ public class UserContextTests
         
         var httpContext = new DefaultHttpContext { User = claimsPrincipal };
        
-        _mockHttpContextAccessor.Setup(x => x.HttpContext)
+        _stubHttpContextAccessor.Setup(x => x.HttpContext)
                                 .Returns(httpContext);
         // Act
         var result = _cut.DateOfBirth;
@@ -241,7 +241,7 @@ public class UserContextTests
         
         var httpContext = new DefaultHttpContext { User = claimsPrincipal };
        
-        _mockHttpContextAccessor.Setup(x => x.HttpContext)
+        _stubHttpContextAccessor.Setup(x => x.HttpContext)
                                 .Returns(httpContext);
         // Act
         var result = _cut.DateOfBirth;
@@ -270,7 +270,7 @@ public class UserContextTests
         
         var httpContext = new DefaultHttpContext { User = claimsPrincipal };
         
-        _mockHttpContextAccessor.Setup(x => x.HttpContext)
+        _stubHttpContextAccessor.Setup(x => x.HttpContext)
                                 .Returns(httpContext);
         //Act
         var result = _cut.IsInRole(Roles.Owner);
@@ -295,7 +295,7 @@ public class UserContextTests
         
         var httpContext = new DefaultHttpContext { User = claimsPrincipal };
         
-        _mockHttpContextAccessor.Setup(x => x.HttpContext)
+        _stubHttpContextAccessor.Setup(x => x.HttpContext)
                                 .Returns(httpContext);
         //Act
         var result = _cut.IsInRole(Roles.Admin);

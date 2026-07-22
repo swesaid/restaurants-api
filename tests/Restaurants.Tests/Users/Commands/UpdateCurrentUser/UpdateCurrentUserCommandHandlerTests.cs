@@ -12,16 +12,16 @@ namespace Restaurants.Tests.Users.Commands.UpdateCurrentUser;
 public class UpdateCurrentUserCommandHandlerTests
 {
     private readonly UpdateCurrentUserCommandHandler _cut;
-    private readonly Mock<IUserRepository> _mockUserRepository;
-    private readonly Mock<IMapper> _mockMapper;
+    private readonly Mock<IUserRepository> _stubUserRepository;
+    private readonly Mock<IMapper> _stubMapper;
 
     public UpdateCurrentUserCommandHandlerTests()
     {
-        _mockUserRepository = new Mock<IUserRepository>();
-        _mockMapper = new Mock<IMapper>();
-        var mockLogger = new Mock<ILogger<UpdateCurrentUserCommandHandler>>();
+        _stubUserRepository = new Mock<IUserRepository>();
+        _stubMapper = new Mock<IMapper>();
+        var dummyLogger = new Mock<ILogger<UpdateCurrentUserCommandHandler>>();
         
-        _cut = new UpdateCurrentUserCommandHandler(_mockUserRepository.Object, _mockMapper.Object, mockLogger.Object);
+        _cut = new UpdateCurrentUserCommandHandler(_stubUserRepository.Object, _stubMapper.Object, dummyLogger.Object);
     }
     
     [Fact]
@@ -31,7 +31,7 @@ public class UpdateCurrentUserCommandHandlerTests
         //Arrange
         var command = new UpdateCurrentUserCommand { UserId = TestConstants.ValidId };
         
-        _mockUserRepository.Setup(r => r.GetByIdAsync(command.UserId))
+        _stubUserRepository.Setup(r => r.GetByIdAsync(command.UserId))
                            .ReturnsAsync(default(User));
         //Act, Assert
         await Assert.ThrowsAsync<UserNotFoundException>(async () =>
@@ -50,13 +50,13 @@ public class UpdateCurrentUserCommandHandlerTests
         var errors = new[] { "Test Error" };
         var result = Result.Failure(errors);
         
-        _mockUserRepository.Setup(r => r.GetByIdAsync(command.UserId))
+        _stubUserRepository.Setup(r => r.GetByIdAsync(command.UserId))
                            .ReturnsAsync(user);
 
-        _mockUserRepository.Setup(r => r.UpdateAsync(user))
+        _stubUserRepository.Setup(r => r.UpdateAsync(user))
                            .ReturnsAsync(result);
         
-        _mockMapper.Setup(m => m.Map(command, user))
+        _stubMapper.Setup(m => m.Map(command, user))
                    .Returns(user);
         
         //Act, Assert

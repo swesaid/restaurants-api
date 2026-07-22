@@ -12,7 +12,6 @@ using Restaurants.Application.Restaurants.Queries.GetAllRestaurants;
 using Restaurants.Application.Restaurants.Queries.GetRestaurantById;
 using Restaurants.Application.Users;
 using Restaurants.Domain.Constants;
-using Restaurants.Infrastructure.Constants;
 
 namespace Restaurants.API.Controllers;
 
