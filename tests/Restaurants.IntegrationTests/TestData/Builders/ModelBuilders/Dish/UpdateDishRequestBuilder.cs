@@ -1,6 +1,6 @@
 using Restaurants.API.Models.Dish;
 
-namespace Restaurants.IntegrationTests.TestData.Builders.ModelBuilders;
+namespace Restaurants.IntegrationTests.TestData.Builders.ModelBuilders.Dish;
 
 public class UpdateDishRequestBuilder
 {

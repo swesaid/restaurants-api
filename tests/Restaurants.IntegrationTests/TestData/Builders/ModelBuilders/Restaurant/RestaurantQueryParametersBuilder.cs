@@ -1,7 +1,7 @@
 using Restaurants.Application;
 using Restaurants.Application.Common.Models;
 
-namespace Restaurants.IntegrationTests.TestData.Builders.ModelBuilders;
+namespace Restaurants.IntegrationTests.TestData.Builders.ModelBuilders.Restaurant;
 
 internal class RestaurantQueryParametersBuilder
 {

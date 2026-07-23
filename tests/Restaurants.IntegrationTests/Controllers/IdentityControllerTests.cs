@@ -7,6 +7,7 @@ using Restaurants.Domain.Constants;
 using Restaurants.IntegrationTests.Configurations;
 using Restaurants.IntegrationTests.TestData.Builders.EntityBuilders;
 using Restaurants.IntegrationTests.TestData.Builders.ModelBuilders;
+using Restaurants.IntegrationTests.TestData.Builders.ModelBuilders.User;
 
 namespace Restaurants.IntegrationTests.Controllers;
 
