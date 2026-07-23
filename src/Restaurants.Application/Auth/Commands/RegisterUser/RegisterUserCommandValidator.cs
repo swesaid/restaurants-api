@@ -2,7 +2,7 @@ using FluentValidation;
 using Restaurants.Application.Extensions;
 using Restaurants.Domain.Constants;
 
-namespace Restaurants.Application.Identity.Commands.RegisterUser;
+namespace Restaurants.Application.Auth.Commands.RegisterUser;
 
 public class RegisterUserCommandValidator : AbstractValidator<RegisterUserCommand>
 {

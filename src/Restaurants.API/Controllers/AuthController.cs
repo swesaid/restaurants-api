@@ -2,7 +2,7 @@ using AutoMapper;
 using MediatR;
 using Microsoft.AspNetCore.Mvc;
 using Restaurants.API.Models.Identity;
-using Restaurants.Application.Identity.Commands.RegisterUser;
+using Restaurants.Application.Auth.Commands.RegisterUser;
 
 namespace Restaurants.API.Controllers;
 

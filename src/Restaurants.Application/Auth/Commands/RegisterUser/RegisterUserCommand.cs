@@ -1,6 +1,6 @@
 using MediatR;
 
-namespace Restaurants.Application.Identity.Commands.RegisterUser;
+namespace Restaurants.Application.Auth.Commands.RegisterUser;
 
 public class RegisterUserCommand : IRequest
 {
