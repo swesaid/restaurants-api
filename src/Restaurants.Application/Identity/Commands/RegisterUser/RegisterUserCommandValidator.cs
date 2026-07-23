@@ -9,22 +9,26 @@ public class RegisterUserCommandValidator : AbstractValidator<RegisterUserComman
     public RegisterUserCommandValidator()
     {
         RuleFor(x => x.Email)
+            .Cascade(CascadeMode.Stop)
             .NotEmpty()
             .EmailAddress()
             .MaximumLength(256);
 
         RuleFor(x => x.Password)
+            .Cascade(CascadeMode.Stop)
             .NotEmpty()
             .MinimumLength(8)
             .MaximumLength(100);
 
         RuleFor(x => x.FirstName)
+            .Cascade(CascadeMode.Stop)
             .NotEmpty()
             .Length(1, 100)
             .Matches(@"^[\p{L}\s'-]+$")
             .WithMessage("{PropertyName} can only contain letters.");
 
         RuleFor(x => x.LastName)
+            .Cascade(CascadeMode.Stop)
             .NotEmpty()
             .Length(1, 100)
             .Matches(@"^[\p{L}\s'-]+$")
@@ -40,6 +44,7 @@ public class RegisterUserCommandValidator : AbstractValidator<RegisterUserComman
         When(x => x.IsOwner, () =>
         {
             RuleFor(x => x.DateOfBirth)
+                .Cascade(CascadeMode.Stop)
                 .NotNull()
                 .WithMessage("Date of birth is required for account owners.")
                 .Must(dob => dob.HasValue && dob.Value.IsWithinAgeRange(DomainConstants.UserMinAge, DomainConstants.UserMaxAge))

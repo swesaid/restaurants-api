@@ -1,4 +1,5 @@
 using AutoMapper;
+using Restaurants.API.Models.Identity;
 using Restaurants.API.Models.User;
 using Restaurants.Application.Identity.Commands.RegisterUser;
 using Restaurants.Application.Users.Commands.UpdateCurrentUser;

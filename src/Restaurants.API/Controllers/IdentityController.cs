@@ -3,7 +3,6 @@ using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Restaurants.API.Models.User;
-using Restaurants.Application.Identity.Commands.RegisterUser;
 using Restaurants.Application.Users;
 using Restaurants.Application.Users.Commands.UpdateCurrentUser;
 
@@ -11,6 +10,7 @@ namespace Restaurants.API.Controllers;
 
 [ApiController]
 [Route("api/identity")]
+[Authorize]
 
 public class IdentityController : ControllerBase
 {
@@ -38,7 +38,6 @@ public class IdentityController : ControllerBase
     /// <response code="401">The user is not authenticated.</response>
     
     [HttpPatch("me")]
-    [Authorize]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType(typeof(ValidationProblemDetails), StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]
@@ -50,16 +49,5 @@ public class IdentityController : ControllerBase
         
         await _mediator.Send(command, cancellationToken);
         return NoContent();
-    }
-    
-    [HttpPost("register")]
-    [ProducesResponseType(StatusCodes.Status200OK)]
-    [ProducesResponseType(typeof(ValidationProblemDetails), StatusCodes.Status400BadRequest)]
-
-    public async Task<IActionResult> Register([FromBody] RegisterUserRequest request, CancellationToken cancellationToken)
-    {
-        var command = _mapper.Map<RegisterUserCommand>(request);
-        await _mediator.Send(command, cancellationToken);
-        return Ok();
     }
 }

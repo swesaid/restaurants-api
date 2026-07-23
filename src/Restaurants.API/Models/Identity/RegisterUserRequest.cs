@@ -1,4 +1,6 @@
-namespace Restaurants.API.Models.User;
+using System.ComponentModel;
+
+namespace Restaurants.API.Models.Identity;
 
 public class RegisterUserRequest
 {
@@ -8,5 +10,7 @@ public class RegisterUserRequest
     public string LastName { get; set; } = default!;
     public DateOnly? DateOfBirth { get; set; }
     public string? Country { get; set; }
+    
+    [DefaultValue(false)]
     public bool IsOwner { get; set; } = false;
 }
