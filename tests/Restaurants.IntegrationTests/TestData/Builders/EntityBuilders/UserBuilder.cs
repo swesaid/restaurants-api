@@ -9,7 +9,10 @@ internal class UserBuilder
         UserName = "default@test.com",
         Email = "default@test.com",
         EmailConfirmed = true,
-        DateOfBirth = new DateOnly(1990, 1, 1),
+        FirstName = "Test",
+        LastName = "User",
+        Country = TestConstants.ValidCountry,
+        DateOfBirth = TestConstants.ValidDateOfBirth,
         SecurityStamp = Guid.NewGuid().ToString(),
         ConcurrencyStamp = Guid.NewGuid().ToString()
     };
