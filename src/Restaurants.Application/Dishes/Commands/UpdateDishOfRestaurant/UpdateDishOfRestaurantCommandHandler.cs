@@ -41,7 +41,7 @@ public class UpdateDishOfRestaurantCommandHandler : IRequestHandler<UpdateDishOf
             throw new DishNotFoundException(request.RestaurantId, request.Id);
         }
         
-        if (!_authorizationService.Authorize(dish.Restaurant))
+        if (!await _authorizationService.AuthorizeAsync(dish.Restaurant, cancellationToken))
         {
             throw new ForbiddenException("You are not authorized to update a dish of this restaurant.");
         }

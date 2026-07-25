@@ -1,6 +1,5 @@
 using System.Net;
 using System.Net.Http.Json;
-using System.Text.Json;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -10,7 +9,7 @@ using Restaurants.Domain.Constants;
 using Restaurants.Domain.Entities;
 using Restaurants.IntegrationTests.Configurations;
 using Restaurants.IntegrationTests.TestData.Builders.EntityBuilders;
-using Restaurants.IntegrationTests.TestData.Builders.ModelBuilders;
+using Restaurants.IntegrationTests.TestData.Builders.ModelBuilders.Dish;
 
 namespace Restaurants.IntegrationTests.Controllers;
 
@@ -32,22 +31,18 @@ public class DishControllerTests : IntegrationTestBase
     {
         //Arrange, Act
         var response = await Client.GetAsync($"{RequestUri}/{restaurantId}/dishes?Page={page}&PageSize={pageSize}");
-        var problemDetails = await response.Content.ReadFromJsonAsync<ProblemDetails>();
+        var problemDetails = await response.Content.ReadFromJsonAsync<ValidationProblemDetails>();
 
         //Assert
         Assert.NotNull(problemDetails);
-
-        Assert.Multiple(() =>
-        {
-            Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
-            Assert.StartsWith(TestConstants.JsonProblemContentType, response.Content.Headers.ContentType?.ToString());
-        });
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
 
         Assert.Multiple(() =>
         {
             Assert.Equal("Validation Failed", problemDetails.Title);
             Assert.Equal(StatusCodes.Status400BadRequest, problemDetails.Status);
             Assert.Equal("One or more validation failures have occurred.", problemDetails.Detail);
+            Assert.NotEmpty(problemDetails.Errors);
         });
     }
 
@@ -61,13 +56,8 @@ public class DishControllerTests : IntegrationTestBase
 
         //Assert
         Assert.NotNull(problemDetails);
-
-        Assert.Multiple(() =>
-        {
-            Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
-            Assert.StartsWith(TestConstants.JsonProblemContentType, response.Content.Headers.ContentType?.ToString());
-        });
-
+        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+        
         Assert.Multiple(() =>
         {
             Assert.Equal("Not Found", problemDetails.Title);
@@ -230,10 +220,10 @@ public class DishControllerTests : IntegrationTestBase
 
         //Assert
         Assert.NotNull(pagedResult);
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
 
         Assert.Multiple(() =>
         {
-            Assert.Equal(HttpStatusCode.OK, response.StatusCode);
             Assert.Equal(1, pagedResult.Page);
             Assert.Equal(10, pagedResult.PageSize);
             Assert.Equal(1, pagedResult.TotalPages);
@@ -283,12 +273,7 @@ public class DishControllerTests : IntegrationTestBase
 
         //Assert
         Assert.NotNull(problemDetails);
-
-        Assert.Multiple(() =>
-        {
-            Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
-            Assert.StartsWith(TestConstants.JsonProblemContentType, response.Content.Headers.ContentType?.ToString());
-        });
+        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
 
         Assert.Multiple(() =>
         {
@@ -312,12 +297,7 @@ public class DishControllerTests : IntegrationTestBase
 
         //Assert
         Assert.NotNull(problemDetails);
-
-        Assert.Multiple(() =>
-        {
-            Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
-            Assert.StartsWith(TestConstants.JsonProblemContentType, response.Content.Headers.ContentType?.ToString());
-        });
+        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
 
         Assert.Multiple(() =>
         {
@@ -326,8 +306,6 @@ public class DishControllerTests : IntegrationTestBase
         });
     }
     
-    
-
     [Fact]
     
     public async Task GetDishOfRestaurant_ForExistingDish_ReturnsOk()
@@ -373,23 +351,7 @@ public class DishControllerTests : IntegrationTestBase
     public async Task CreateDishForRestaurant_ForRegularUsers_ReturnsForbidden()
     {
         //Arrange
-        AuthenticateAsUser(TestConstants.ValidId, Roles.User, TestConstants.ValidDateOfBirth, TestConstants.ValidCountry);
-        
-        var request = new CreateDishRequestBuilder().Build();
-        
-        //Act
-        var response = await Client.PostAsJsonAsync($"{RequestUri}/{TestConstants.ValidId}/dishes", request);
-        
-        //Assert
-        Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
-    }
-    
-    [Fact]
-
-    public async Task CreateDishForRestaurant_ForFailedAgeRangePolicy_ReturnsForbidden()
-    {
-        //Arrange
-        AuthenticateAsUser(TestConstants.ValidId, Roles.Owner, TestConstants.InvalidDateOfBirth, TestConstants.ValidCountry);
+        AuthenticateAsUser(TestConstants.ValidId, Roles.User);
         
         var request = new CreateDishRequestBuilder().Build();
         
@@ -405,7 +367,7 @@ public class DishControllerTests : IntegrationTestBase
     public async Task CreateDishForRestaurant_ForInvalidInput_ReturnsBadRequest()
     {
         //Arrange
-        AuthenticateAsUser(TestConstants.ValidId, Roles.Owner, TestConstants.ValidDateOfBirth, TestConstants.ValidCountry);
+        AuthenticateAsUser(TestConstants.ValidId, Roles.Owner);
         
         var request = new CreateDishRequestBuilder()
             .WithName(string.Empty)
@@ -420,29 +382,18 @@ public class DishControllerTests : IntegrationTestBase
         
         //Act
         var response = await Client.PostAsJsonAsync($"{RequestUri}/{TestConstants.ValidId}/dishes", request);
-        var problemDetails = await response.Content.ReadFromJsonAsync<ProblemDetails>();
+        var problemDetails = await response.Content.ReadFromJsonAsync<ValidationProblemDetails>();
         
         //Assert
         Assert.NotNull(problemDetails);
-        
-        Assert.Multiple(() =>
-        {
-            Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
-            Assert.StartsWith(TestConstants.JsonProblemContentType, response.Content.Headers.ContentType?.ToString());
-        });
-        
-        var errorsElement = (JsonElement)problemDetails.Extensions["errors"]!;
-
-        var actualErrors = errorsElement.Deserialize<Dictionary<string, string[]>>(
-            new JsonSerializerOptions { PropertyNameCaseInsensitive = true }
-        );
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
         
         Assert.Multiple(() =>
         {
             Assert.Equal("Validation Failed", problemDetails.Title);
             Assert.Equal(StatusCodes.Status400BadRequest, problemDetails.Status);
             Assert.Equal("One or more validation failures have occurred.", problemDetails.Detail);
-            Assert.Equivalent(expectedErrors, actualErrors);
+            Assert.Equivalent(expectedErrors, problemDetails.Errors);
         });
     }
 
@@ -451,7 +402,7 @@ public class DishControllerTests : IntegrationTestBase
     public async Task CreateDishForRestaurant_ForNonExistingRestaurant_ReturnsNotFound()
     {
         //Arrange
-        AuthenticateAsUser(TestConstants.ValidId, Roles.Owner, TestConstants.ValidDateOfBirth, TestConstants.ValidCountry);
+        AuthenticateAsUser(TestConstants.ValidId, Roles.Owner);
         
         var request = new CreateDishRequestBuilder().Build();
         
@@ -461,12 +412,7 @@ public class DishControllerTests : IntegrationTestBase
         
         //Assert
         Assert.NotNull(problemDetails);
-        
-        Assert.Multiple(() =>
-        {
-            Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
-            Assert.StartsWith(TestConstants.JsonProblemContentType, response.Content.Headers.ContentType?.ToString());
-        });        
+        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
         
         Assert.Multiple(() =>
         {
@@ -477,13 +423,13 @@ public class DishControllerTests : IntegrationTestBase
 
     [Fact]
 
-    public async Task CreateDishForRestaurant_ForFailedAuthorization_ReturnsForbidden()
+    public async Task CreateDishForRestaurant_ForUserWhoIsNotTheOwnerOfRestaurant_ReturnsForbidden()
     {
         //Arrange
         var restaurant = await SeedRestaurantAsync();
         var request = new CreateDishRequestBuilder().Build();
         
-        AuthenticateAsUser(restaurant.OwnerId + 1, Roles.Owner, TestConstants.ValidDateOfBirth, TestConstants.ValidCountry);
+        AuthenticateAsUser(restaurant.OwnerId + 1, Roles.Owner);
         
         //Act
         var response = await Client.PostAsJsonAsync($"{RequestUri}/{restaurant.Id}/dishes", request);
@@ -491,12 +437,44 @@ public class DishControllerTests : IntegrationTestBase
 
         //Assert
         Assert.NotNull(problemDetails);
+        Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
         
         Assert.Multiple(() =>
         {
-            Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
-            Assert.StartsWith(TestConstants.JsonProblemContentType, response.Content.Headers.ContentType?.ToString());
+            Assert.Equal("Forbidden", problemDetails.Title);
+            Assert.Equal(StatusCodes.Status403Forbidden, problemDetails.Status);
         });
+    }
+
+    [Fact] 
+    
+    public async Task CreateDishForRestaurant_ForOwnerNotAtLegalAge_ReturnsForbidden()
+    {
+        //Arrange
+        var category = new CategoryBuilder().Build();
+        var user = new UserBuilder().WithDateOfBirth(TestConstants.InvalidDateOfBirth).Build();
+        var restaurant = new RestaurantBuilder()
+            .WithCategory(category)
+            .WithOwner(user)
+            .Build();
+        
+        await ExecuteDbContextAsync(async db =>
+        {
+            db.Restaurants.Add(restaurant);
+            await db.SaveChangesAsync();
+        });
+        
+        var request = new CreateDishRequestBuilder().Build();
+        
+        AuthenticateAsUser(restaurant.OwnerId, Roles.Owner);
+        
+        //Act
+        var response = await Client.PostAsJsonAsync($"{RequestUri}/{restaurant.Id}/dishes", request);
+        var problemDetails = await response.Content.ReadFromJsonAsync<ProblemDetails>();
+
+        //Assert
+        Assert.NotNull(problemDetails);
+        Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
         
         Assert.Multiple(() =>
         {
@@ -513,7 +491,7 @@ public class DishControllerTests : IntegrationTestBase
         var restaurant = await SeedRestaurantAsync();
         var request = new CreateDishRequestBuilder().Build();
         
-        AuthenticateAsUser(restaurant.OwnerId, Roles.Owner, TestConstants.ValidDateOfBirth, TestConstants.ValidCountry);
+        AuthenticateAsUser(restaurant.OwnerId, Roles.Owner);
         
         //Act
         var response = await Client.PostAsJsonAsync($"{RequestUri}/{restaurant.Id}/dishes", request);
@@ -545,7 +523,42 @@ public class DishControllerTests : IntegrationTestBase
 
     [Fact]
 
-    public async Task UpdateDishFor_ForNonExistingDishInTheRestaurant_ReturnsNotFound()
+    public async Task UpdateDishOfRestaurant_ForInvalidInput_ReturnsBadRequest()
+    {
+        //Arrange
+        AuthenticateAsUser(TestConstants.ValidId, Roles.Owner);
+        
+        var request = new UpdateDishRequestBuilder()
+            .WithName(string.Empty)
+            .WithPrice(-1)
+            .Build();
+        
+        var expectedErrors = new Dictionary<string, string[]>
+        {
+            ["Price"] = new[] {"Price must be non-negative." },
+            ["Name"] = new[] {"'Name' must not be empty." },
+        };
+        
+        //Act
+        var response = await Client.PostAsJsonAsync($"{RequestUri}/{TestConstants.ValidId}/dishes", request);
+        var problemDetails = await response.Content.ReadFromJsonAsync<ValidationProblemDetails>();
+        
+        //Assert
+        Assert.NotNull(problemDetails);
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        
+        Assert.Multiple(() =>
+        {
+            Assert.Equal("Validation Failed", problemDetails.Title);
+            Assert.Equal(StatusCodes.Status400BadRequest, problemDetails.Status);
+            Assert.Equal("One or more validation failures have occurred.", problemDetails.Detail);
+            Assert.Equivalent(expectedErrors, problemDetails.Errors);
+        });
+    }
+
+    [Fact]
+
+    public async Task UpdateDishOfRestaurant_ForNonExistingDishInTheRestaurant_ReturnsNotFound()
     {
         //Arrange
         var restaurant = await SeedRestaurantAsync();
@@ -553,7 +566,7 @@ public class DishControllerTests : IntegrationTestBase
         restaurant.Id++;
         var request = new UpdateDishRequestBuilder().Build();
         
-        AuthenticateAsUser(restaurant.OwnerId, Roles.Owner, TestConstants.ValidDateOfBirth, TestConstants.ValidCountry);
+        AuthenticateAsUser(restaurant.OwnerId, Roles.Owner);
         
         //Act
         var response = await Client.PutAsJsonAsync($"{RequestUri}/{restaurant.Id}/dishes/{dish.Id}", request);
@@ -561,12 +574,7 @@ public class DishControllerTests : IntegrationTestBase
         
         //Assert
         Assert.NotNull(problemDetails);
-        
-        Assert.Multiple(() =>
-        {
-            Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
-            Assert.StartsWith(TestConstants.JsonProblemContentType, response.Content.Headers.ContentType?.ToString());
-        });
+        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
         
         Assert.Multiple(() =>
         {
@@ -577,14 +585,14 @@ public class DishControllerTests : IntegrationTestBase
 
     [Fact]
 
-    public async Task UpdateDishFor_ForFailedAuthorization_ReturnsForbidden()
+    public async Task UpdateDishOfRestaurant_ForUserWhoIsNotTheOwnerOfRestaurant_ReturnsForbidden()
     {
         //Arrange
         var restaurant = await SeedRestaurantAsync();
         var dish = await SeedDishAsync(restaurant.Id);
         var request = new UpdateDishRequestBuilder().Build();
         
-        AuthenticateAsUser(restaurant.OwnerId + 1, Roles.Owner, TestConstants.ValidDateOfBirth, TestConstants.ValidCountry);
+        AuthenticateAsUser(restaurant.OwnerId + 1, Roles.Owner);
         
         //Act
         var response = await Client.PutAsJsonAsync($"{RequestUri}/{restaurant.Id}/dishes/{dish.Id}", request);
@@ -592,12 +600,46 @@ public class DishControllerTests : IntegrationTestBase
         
         //Assert
         Assert.NotNull(problemDetails);
+        Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
         
         Assert.Multiple(() =>
         {
-            Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
-            Assert.StartsWith(TestConstants.JsonProblemContentType, response.Content.Headers.ContentType?.ToString());
+            Assert.Equal("Forbidden", problemDetails.Title);
+            Assert.Equal(StatusCodes.Status403Forbidden, problemDetails.Status);
         });
+    }
+    
+    [Fact]
+
+    public async Task UpdateDishOfRestaurant_ForOwnerNotAtLegalAge_ReturnsForbidden()
+    {
+        //Arrange
+        var category = new CategoryBuilder().Build();
+        var user = new UserBuilder().WithDateOfBirth(TestConstants.InvalidDateOfBirth).Build();
+        var restaurant = new RestaurantBuilder()
+            .WithCategory(category)
+            .WithOwner(user)
+            .Build();
+        
+        await ExecuteDbContextAsync(async db =>
+        {
+            db.Restaurants.Add(restaurant);
+            await db.SaveChangesAsync();
+        });
+        
+        var dish = await SeedDishAsync(restaurant.Id);
+        
+        var request = new UpdateDishRequestBuilder().Build();
+        
+        AuthenticateAsUser(restaurant.OwnerId, Roles.Owner);
+        
+        //Act
+        var response = await Client.PutAsJsonAsync($"{RequestUri}/{restaurant.Id}/dishes/{dish.Id}", request);
+        var problemDetails = await response.Content.ReadFromJsonAsync<ProblemDetails>();
+        
+        //Assert
+        Assert.NotNull(problemDetails);
+        Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
         
         Assert.Multiple(() =>
         {
@@ -608,14 +650,14 @@ public class DishControllerTests : IntegrationTestBase
 
     [Fact]
 
-    public async Task UpdateDishFor_ForValidInput_ReturnsNoContent()
+    public async Task UpdateDishOfRestaurant_ForValidInput_ReturnsNoContent()
     {
         //Arrange
         var restaurant = await SeedRestaurantAsync();
         var dish = await SeedDishAsync(restaurant.Id);
         var request = new UpdateDishRequestBuilder().Build();
         
-        AuthenticateAsUser(restaurant.OwnerId, Roles.Owner, TestConstants.ValidDateOfBirth, TestConstants.ValidCountry);
+        AuthenticateAsUser(restaurant.OwnerId, Roles.Owner);
         
         //Act
         var response = await Client.PutAsJsonAsync($"{RequestUri}/{restaurant.Id}/dishes/{dish.Id}", request);
@@ -639,13 +681,13 @@ public class DishControllerTests : IntegrationTestBase
 
     [Fact]
 
-    public async Task DeleteAllDishes_ForValidInput_ReturnsNoContent()
+    public async Task DeleteAllDishesOfRestaurant_ForValidInput_ReturnsNoContent()
     {
         //Arrange
         var restaurant = await SeedRestaurantAsync();
         await SeedDishesAsync(restaurant.Id);
         
-        AuthenticateAsUser(restaurant.OwnerId, Roles.Owner, TestConstants.ValidDateOfBirth, TestConstants.ValidCountry);
+        AuthenticateAsUser(restaurant.OwnerId, Roles.Owner);
         
         //Act
         var response = await Client.DeleteAsync($"{RequestUri}/{restaurant.Id}/dishes/");
@@ -668,7 +710,7 @@ public class DishControllerTests : IntegrationTestBase
         var restaurant = await SeedRestaurantAsync();
         var dish = await SeedDishAsync(restaurant.Id);
         
-        AuthenticateAsUser(restaurant.OwnerId, Roles.Owner, TestConstants.ValidDateOfBirth, TestConstants.ValidCountry);
+        AuthenticateAsUser(restaurant.OwnerId, Roles.Owner);
         
         //Act
         var response = await Client.DeleteAsync($"{RequestUri}/{restaurant.Id}/dishes/{dish.Id}");

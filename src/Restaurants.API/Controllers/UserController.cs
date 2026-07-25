@@ -1,7 +1,7 @@
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Restaurants.API.Models;
+using Restaurants.API.Models.User;
 using Restaurants.Application.Users.Commands.AssignUserToRole;
 using Restaurants.Application.Users.Commands.RemoveUserFromRole;
 using Restaurants.Domain.Constants;

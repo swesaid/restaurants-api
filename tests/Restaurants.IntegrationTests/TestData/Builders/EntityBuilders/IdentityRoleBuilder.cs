@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Identity;
+using Restaurants.Domain.Constants;
 
 namespace Restaurants.IntegrationTests.TestData.Builders.EntityBuilders;
 
@@ -6,8 +7,8 @@ public class IdentityRoleBuilder
 {
     private readonly IdentityRole<int> _role = new()
     {
-        Name = "User",
-        NormalizedName = "USER"
+        Name = Roles.User,
+        NormalizedName = Roles.User.ToUpper(),
     };
 
     public IdentityRoleBuilder WithName(string roleName)

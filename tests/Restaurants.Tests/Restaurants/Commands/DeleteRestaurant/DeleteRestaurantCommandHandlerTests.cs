@@ -12,17 +12,17 @@ namespace Restaurants.Tests.Restaurants.Commands.DeleteRestaurant;
 public class DeleteRestaurantCommandHandlerTests
 {
     private readonly DeleteRestaurantCommandHandler _cut;
-    private readonly Mock<IRepository<Restaurant>> _mockRepository;
+    private readonly Mock<IRepository<Restaurant>> _mockRestaurantRepository;
     private readonly Mock<IRestaurantAuthorizationService> _stubAuthorizationService;
 
     public DeleteRestaurantCommandHandlerTests()
     {
-        _mockRepository = new Mock<IRepository<Restaurant>>();
+        _mockRestaurantRepository = new Mock<IRepository<Restaurant>>();
         _stubAuthorizationService = new Mock<IRestaurantAuthorizationService>();
-        var mockLogger = new Mock<ILogger<DeleteRestaurantCommandHandler>>();
+        var dummyLogger = new Mock<ILogger<DeleteRestaurantCommandHandler>>();
         
-        _cut = new DeleteRestaurantCommandHandler(_mockRepository.Object, 
-                                                  mockLogger.Object, 
+        _cut = new DeleteRestaurantCommandHandler(_mockRestaurantRepository.Object, 
+                                                  dummyLogger.Object, 
                                                   _stubAuthorizationService.Object);
     }
 
@@ -49,7 +49,7 @@ public class DeleteRestaurantCommandHandlerTests
         //Arrange
         var command = new DeleteRestaurantCommand(TestConstants.ValidId);
         
-        _mockRepository.Setup(r => r.GetByIdAsync(
+        _mockRestaurantRepository.Setup(r => r.GetByIdAsync(
                 command.Id,
                 null,
                 true,
@@ -71,15 +71,15 @@ public class DeleteRestaurantCommandHandlerTests
         var command = new DeleteRestaurantCommand(TestConstants.ValidId);
         var restaurant = new Restaurant() { Id = TestConstants.ValidId };
         
-        _mockRepository.Setup(r => r.GetByIdAsync(
+        _mockRestaurantRepository.Setup(r => r.GetByIdAsync(
             command.Id,
             null,
             true,
             TestConstants.EmptyToken
         )).ReturnsAsync(restaurant);
         
-        _stubAuthorizationService.Setup(s => s.Authorize(It.IsAny<Restaurant>()))
-                                 .Returns(false);
+        _stubAuthorizationService.Setup(s => s.AuthorizeAsync(It.IsAny<Restaurant>(), CancellationToken.None))
+                                 .ReturnsAsync(false);
         //Act, Assert
         await Assert.ThrowsAsync<ForbiddenException>(async () =>
         {
@@ -95,20 +95,20 @@ public class DeleteRestaurantCommandHandlerTests
         var command = new DeleteRestaurantCommand(TestConstants.ValidId);
         var restaurant = new Restaurant() { Id = TestConstants.ValidId };
         
-        _mockRepository.Setup(r => r.GetByIdAsync(
+        _mockRestaurantRepository.Setup(r => r.GetByIdAsync(
             command.Id,
             null,
             true,
             TestConstants.EmptyToken
         )).ReturnsAsync(restaurant);
         
-        _stubAuthorizationService.Setup(s => s.Authorize(It.IsAny<Restaurant>()))
-                                 .Returns(true);
+        _stubAuthorizationService.Setup(s => s.AuthorizeAsync(It.IsAny<Restaurant>(), CancellationToken.None))
+                                 .ReturnsAsync(true);
         //Act
         await _cut.Handle(command, TestConstants.EmptyToken);
         
         //Assert
-        _mockRepository.Verify(r => r.Delete(restaurant), Times.Once);
-        _mockRepository.Verify(r => r.SaveChangesAsync(TestConstants.EmptyToken), Times.Once);
+        _mockRestaurantRepository.Verify(r => r.Delete(restaurant), Times.Once);
+        _mockRestaurantRepository.Verify(r => r.SaveChangesAsync(TestConstants.EmptyToken), Times.Once);
     }
 }

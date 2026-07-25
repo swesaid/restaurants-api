@@ -2,6 +2,7 @@ using System.Text.Json;
 using FluentValidation.Results;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using Moq;
 using Restaurants.API.Middlewares;
@@ -14,6 +15,13 @@ namespace Restaurants.Tests.Middlewares;
 public class ExceptionHandlingMiddlewareTests
 {
     private readonly Mock<ILogger<ExceptionHandlingMiddleware>> _dummyLogger = new();
+    private readonly Mock<IHostEnvironment> _stubEnvironment = new();
+    
+    public ExceptionHandlingMiddlewareTests()
+    {
+        _stubEnvironment.Setup(x => x.EnvironmentName)
+                        .Returns(Environments.Development);
+    }
     
     [Fact]
     
@@ -21,13 +29,9 @@ public class ExceptionHandlingMiddlewareTests
     {
         //Arrange
         RequestDelegate next = (_) => throw new OperationCanceledException();
+        var context = CreateDefaultHttpContext();
+        var middleware = new ExceptionHandlingMiddleware(next, _dummyLogger.Object, _stubEnvironment.Object);
         
-        var context = new DefaultHttpContext
-        {
-            Response = {Body = new MemoryStream()}
-        };
-        
-        var middleware = new ExceptionHandlingMiddleware(next, _dummyLogger.Object);
         const int expectedStatusCode = 499;
         
         //Act
@@ -45,17 +49,12 @@ public class ExceptionHandlingMiddlewareTests
     {
         //Arrange
         RequestDelegate next = (_) => throw exception;
-        
-        var context = new DefaultHttpContext
-        {
-            Response = {Body = new MemoryStream()}
-        };
-
-        var middleware = new ExceptionHandlingMiddleware(next, _dummyLogger.Object);
+        var context = CreateDefaultHttpContext();
+        var middleware = new ExceptionHandlingMiddleware(next, _dummyLogger.Object, _stubEnvironment.Object);
         
         //Act
         await middleware.InvokeAsync(context);
-        var problemDetails = await GetProblemDetailsAsync(context);
+        var problemDetails = await GetProblemDetailsAsync<ProblemDetails>(context);
         
         //Assert
         Assert.Multiple(() =>
@@ -63,6 +62,8 @@ public class ExceptionHandlingMiddlewareTests
             Assert.Equal(TestConstants.JsonProblemContentType, context.Response.ContentType);
             Assert.Equal(title, problemDetails.Title);
             Assert.Equal(statusCode, problemDetails.Status);
+            Assert.Equal(context.Request.Path, problemDetails.Instance);
+            Assert.True(problemDetails.Extensions.ContainsKey("traceId"));
         });
     }
 
@@ -71,30 +72,29 @@ public class ExceptionHandlingMiddlewareTests
     public async Task InvokeAsync_ForIdentityException_WritesDetailsToResponseBody()
     {
         //Arrange
-        IReadOnlyList<string> errors = ["error1", "error2", "error3"];
+        string[] errors = ["error1", "error2", "error3"];
         
         RequestDelegate next = (_) => throw new IdentityOperationException("An identity error occurred.", errors);
+        var context = CreateDefaultHttpContext();
+        var middleware = new ExceptionHandlingMiddleware(next, _dummyLogger.Object, _stubEnvironment.Object);
         
-        var context = new DefaultHttpContext
+        var expectedErrors = new Dictionary<string, string[]>
         {
-            Response = {Body = new MemoryStream()}
+            ["Identity"] = errors
         };
-
-        const string expectedTitle = "Identity Error";
-        
-        var middleware = new ExceptionHandlingMiddleware(next, _dummyLogger.Object);
         
         //Act
         await middleware.InvokeAsync(context);
-        var problemDetails = await GetProblemDetailsAsync(context);
+        
+        var problemDetails = await GetProblemDetailsAsync<ValidationProblemDetails>(context);
         
         //Assert
         Assert.Multiple(() =>
         {
             Assert.Equal(TestConstants.JsonProblemContentType, context.Response.ContentType);
-            Assert.Equal(expectedTitle, problemDetails.Title);
+            Assert.Equal("Identity Error", problemDetails.Title);
             Assert.Equal(StatusCodes.Status400BadRequest, problemDetails.Status);
-            Assert.Equivalent(errors, problemDetails.Extensions["errors"]);
+            Assert.Equivalent(expectedErrors, problemDetails.Errors);
         });
     }
     
@@ -112,33 +112,72 @@ public class ExceptionHandlingMiddlewareTests
         ];
             
         RequestDelegate next = (_) => throw new ValidationException(failures);
+        var context = CreateDefaultHttpContext();
+        var middleware = new ExceptionHandlingMiddleware(next, _dummyLogger.Object, _stubEnvironment.Object);
         
-        var context = new DefaultHttpContext
+        var expectedErrors = new Dictionary<string, string[]>
         {
-            Response = {Body = new MemoryStream()}
+            ["property1"] = ["error1", "error2"],
+            ["property2"] = ["error3", "error4"]
         };
-
-        const string expectedTitle = "Validation Failed";
-        
-        var middleware = new ExceptionHandlingMiddleware(next, _dummyLogger.Object);
         
         //Act
         await middleware.InvokeAsync(context);
-        var problemDetails = await GetProblemDetailsAsync(context);
+        var problemDetails = await GetProblemDetailsAsync<ValidationProblemDetails>(context);  
         
         //Assert
         Assert.Multiple(() =>
         {
             Assert.Equal(TestConstants.JsonProblemContentType, context.Response.ContentType);
-            Assert.Equal(expectedTitle, problemDetails.Title);
+            Assert.Equal("Validation Failed", problemDetails.Title);
             Assert.Equal(StatusCodes.Status400BadRequest, problemDetails.Status);
-            Assert.Equivalent(failures, problemDetails.Extensions["errors"]);
+            Assert.Equivalent(expectedErrors, problemDetails.Errors);
         });
+    }
+    
+    [Fact]
+    
+    public async Task InvokeAsync_InProduction_MasksUnhandledExceptionDetailsAndOmitsStackTrace()
+    {
+        // Arrange
+        _stubEnvironment.Setup(x => x.EnvironmentName)
+                        .Returns(Environments.Production);
+        
+        RequestDelegate next = (_) => throw new Exception("Database Connection Failed!");
+        var context = CreateDefaultHttpContext();
+        var middleware = new ExceptionHandlingMiddleware(next, _dummyLogger.Object, _stubEnvironment.Object);
+
+        // Act
+        await middleware.InvokeAsync(context);
+        var problemDetails = await GetProblemDetailsAsync<ProblemDetails>(context);
+
+        // Assert
+        Assert.Equal("An internal server error occurred.", problemDetails.Detail);
+        Assert.False(problemDetails.Extensions.ContainsKey("stackTrace"));
+    }
+
+    [Fact]
+    
+    public async Task InvokeAsync_InDevelopment_ExposesUnhandledExceptionDetailsAndStackTrace()
+    {
+        // Arrange
+        const string exceptionMessage = "Database Connection Failed!";
+        RequestDelegate next = (_) => throw new Exception("Database Connection Failed!");
+        var context = CreateDefaultHttpContext();
+        var middleware = new ExceptionHandlingMiddleware(next, _dummyLogger.Object, _stubEnvironment.Object);
+
+        // Act
+        await middleware.InvokeAsync(context);
+        var problemDetails = await GetProblemDetailsAsync<ProblemDetails>(context);
+
+        // Assert
+        Assert.Equal(exceptionMessage, problemDetails.Detail);
+        Assert.True(problemDetails.Extensions.ContainsKey("stackTrace"));
     }
     
     public static TheoryData<Exception, string, int> ExceptionsData()
     {
-        var data = new TheoryData<Exception, string, int>
+        return new TheoryData<Exception, string, int>
         {
             { new EntityNotFoundException("Entity not found"), "Not Found", StatusCodes.Status404NotFound },
             { new ArgumentException("Validation error"), "Invalid Input", StatusCodes.Status400BadRequest },
@@ -146,15 +185,27 @@ public class ExceptionHandlingMiddlewareTests
             { new UnauthenticatedException("User is not authenticated"), "Authentication Required", StatusCodes.Status401Unauthorized },
             { new Exception("Some exception occured"), "Internal Server Error", StatusCodes.Status500InternalServerError }
         };
-        return data;
+    }
+    
+    private static HttpContext CreateDefaultHttpContext()
+    {
+        return new DefaultHttpContext
+        {
+            Request = {Path = "/api/test-endpoint"},
+            Response = { Body = new MemoryStream() },
+            TraceIdentifier = "test-trace-id-123"
+        };
     }
 
-    private static async Task<ProblemDetails> GetProblemDetailsAsync(HttpContext context)
+    private static async Task<T> GetProblemDetailsAsync<T>(HttpContext context) where T : ProblemDetails
     {
         context.Response.Body.Seek(0, SeekOrigin.Begin);
         var reader = new StreamReader(context.Response.Body);
         var responseBody = await reader.ReadToEndAsync();
         
-        return JsonSerializer.Deserialize<ProblemDetails>(responseBody)!;
+        return JsonSerializer.Deserialize<T>(responseBody, new JsonSerializerOptions 
+        { 
+            PropertyNameCaseInsensitive = true 
+        })!;
     }
 }

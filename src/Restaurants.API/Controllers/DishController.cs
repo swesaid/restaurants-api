@@ -2,7 +2,7 @@ using AutoMapper;
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Restaurants.API.Models;
+using Restaurants.API.Models.Dish;
 using Restaurants.Application.Common.Models;
 using Restaurants.Application.Dishes.Commands.CreateDishForRestaurant;
 using Restaurants.Application.Dishes.Commands.DeleteAllDishesOfRestaurant;
@@ -12,7 +12,6 @@ using Restaurants.Application.Dishes.DTO;
 using Restaurants.Application.Dishes.Queries.GetAllDishesOfRestaurant;
 using Restaurants.Application.Dishes.Queries.GetDishOfRestaurantById;
 using Restaurants.Domain.Constants;
-using Restaurants.Infrastructure.Constants;
 
 namespace Restaurants.API.Controllers;
 
@@ -88,7 +87,7 @@ public class DishController : ControllerBase
     /// <returns>The newly created dish.</returns>
 
     [HttpPost]
-    [Authorize(Roles = $"{Roles.Owner},{Roles.Admin}", Policy = PolicyNames.HasAllowedAgeRange)]
+    [Authorize(Roles = $"{Roles.Owner},{Roles.Admin}")]
     [ProducesResponseType(typeof(DishDto), StatusCodes.Status201Created)]
     [ProducesResponseType(typeof(ValidationProblemDetails), StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
@@ -122,7 +121,7 @@ public class DishController : ControllerBase
     /// <param name="cancellationToken">Token to observe while waiting for the request to complete.</param>
 
     [HttpDelete("{dishId:int}")]
-    [Authorize(Roles = $"{Roles.Owner},{Roles.Admin}", Policy = PolicyNames.HasAllowedAgeRange)]
+    [Authorize(Roles = $"{Roles.Owner},{Roles.Admin}")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
 
@@ -147,7 +146,7 @@ public class DishController : ControllerBase
     /// <remarks>This operation cannot be undone.</remarks>
     
     [HttpDelete]
-    [Authorize(Roles = $"{Roles.Owner},{Roles.Admin}", Policy = PolicyNames.HasAllowedAgeRange)]
+    [Authorize(Roles = $"{Roles.Owner},{Roles.Admin}")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     
@@ -171,7 +170,7 @@ public class DishController : ControllerBase
     /// <param name="cancellationToken">Token to observe while waiting for the request to complete.</param>
     
     [HttpPut("{dishId:int}")]
-    [Authorize(Roles = $"{Roles.Owner},{Roles.Admin}", Policy = PolicyNames.HasAllowedAgeRange)] 
+    [Authorize(Roles = $"{Roles.Owner},{Roles.Admin}")] 
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     [ProducesResponseType(typeof(ValidationProblemDetails), StatusCodes.Status400BadRequest)]
@@ -188,6 +187,5 @@ public class DishController : ControllerBase
         await _mediator.Send(command, cancellationToken);
         
         return NoContent();
-
     }
 }

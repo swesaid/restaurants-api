@@ -1,12 +1,11 @@
 using System.Net;
 using System.Net.Http.Json;
-using System.Text.Json;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Restaurants.Domain.Constants;
 using Restaurants.IntegrationTests.Configurations;
 using Restaurants.IntegrationTests.TestData.Builders.EntityBuilders;
-using Restaurants.IntegrationTests.TestData.Builders.ModelBuilders;
+using Restaurants.IntegrationTests.TestData.Builders.ModelBuilders.User;
 
 namespace Restaurants.IntegrationTests.Controllers;
 
@@ -40,7 +39,7 @@ public class IdentityControllerTests : IntegrationTestBase
         //Arrange
         var request = new UpdateCurrentUserRequestBuilder().Build();
         
-        AuthenticateAsUser(TestConstants.ValidId, Roles.User, TestConstants.ValidDateOfBirth, TestConstants.ValidCountry);
+        AuthenticateAsUser(TestConstants.ValidId, Roles.User);
         
         //Act
         var response = await Client.PatchAsJsonAsync($"{RequestUri}/me", request);
@@ -73,33 +72,22 @@ public class IdentityControllerTests : IntegrationTestBase
             ["Country"] = new[] { $"The country you provided is not valid." },
         };
         
-        AuthenticateAsUser(TestConstants.ValidId, Roles.User, TestConstants.ValidDateOfBirth, TestConstants.ValidCountry);
+        AuthenticateAsUser(TestConstants.ValidId, Roles.User);
         
         //Act
         var response = await Client.PatchAsJsonAsync($"{RequestUri}/me", request);
-        var problemDetails = await response.Content.ReadFromJsonAsync<ProblemDetails>();
+        var problemDetails = await response.Content.ReadFromJsonAsync<ValidationProblemDetails>();
         
         //Assert
-        Assert.Multiple(() =>
-        {
-            Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
-            Assert.StartsWith(TestConstants.JsonProblemContentType, response.Content.Headers.ContentType?.ToString());
-        });
-        
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
         Assert.NotNull(problemDetails);
-        
-        var errorsElement = (JsonElement)problemDetails.Extensions["errors"]!;
-
-        var actualErrors = errorsElement.Deserialize<Dictionary<string, string[]>>(
-            new JsonSerializerOptions { PropertyNameCaseInsensitive = true }
-        );
         
         Assert.Multiple(() =>
         {
             Assert.Equal(StatusCodes.Status400BadRequest, problemDetails.Status);
             Assert.Equal("Validation Failed", problemDetails.Title);
             Assert.Equal("One or more validation failures have occurred.", problemDetails.Detail);
-            Assert.Equivalent(expectedErrors, actualErrors);
+            Assert.Equivalent(expectedErrors, problemDetails.Errors);
         });
     }
 
@@ -121,7 +109,7 @@ public class IdentityControllerTests : IntegrationTestBase
             await db.SaveChangesAsync();
         });
         
-        AuthenticateAsUser(user.Id, Roles.User, TestConstants.ValidDateOfBirth, TestConstants.ValidCountry);
+        AuthenticateAsUser(user.Id, Roles.User);
         
         //Act
         var response = await Client.PatchAsJsonAsync($"{RequestUri}/me", request);

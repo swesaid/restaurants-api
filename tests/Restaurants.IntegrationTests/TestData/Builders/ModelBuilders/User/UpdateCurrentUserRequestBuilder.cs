@@ -1,6 +1,6 @@
-using Restaurants.API.Models;
+using Restaurants.API.Models.User;
 
-namespace Restaurants.IntegrationTests.TestData.Builders.ModelBuilders;
+namespace Restaurants.IntegrationTests.TestData.Builders.ModelBuilders.User;
 
 public class UpdateCurrentUserRequestBuilder
 {

@@ -13,21 +13,21 @@ namespace Restaurants.Tests.Restaurants.Commands.UpdateRestaurant;
 public class UpdateRestaurantCommandHandlerTests
 {
     private readonly UpdateRestaurantCommandHandler _cut;
-    private readonly Mock<IRepository<Restaurant>> _mockRepository;
-    private readonly Mock<IMapper> _mockMapper;
-    private readonly Mock<IRestaurantAuthorizationService> _mockAuthorizationService;
+    private readonly Mock<IRepository<Restaurant>> _mockRestaurantRepository;
+    private readonly Mock<IMapper> _stubMapper;
+    private readonly Mock<IRestaurantAuthorizationService> _stubAuthorizationService;
 
     public UpdateRestaurantCommandHandlerTests()
     {
-        _mockRepository = new Mock<IRepository<Restaurant>>();
-        _mockMapper = new Mock<IMapper>();
-        _mockAuthorizationService = new Mock<IRestaurantAuthorizationService>();
-        var mockLogger = new Mock<ILogger<UpdateRestaurantCommandHandler>>();
+        _mockRestaurantRepository = new Mock<IRepository<Restaurant>>();
+        _stubMapper = new Mock<IMapper>();
+        _stubAuthorizationService = new Mock<IRestaurantAuthorizationService>();
+        var dummyLogger = new Mock<ILogger<UpdateRestaurantCommandHandler>>();
         
-        _cut = new UpdateRestaurantCommandHandler(_mockRepository.Object, 
-                                                  _mockMapper.Object, 
-                                                  mockLogger.Object, 
-                                                  _mockAuthorizationService.Object);
+        _cut = new UpdateRestaurantCommandHandler(_mockRestaurantRepository.Object, 
+                                                  _stubMapper.Object, 
+                                                  dummyLogger.Object, 
+                                                  _stubAuthorizationService.Object);
     }
 
     [Fact]
@@ -37,7 +37,7 @@ public class UpdateRestaurantCommandHandlerTests
         //Arrange
         var command = new UpdateRestaurantCommand { Id = TestConstants.ValidId };
         
-        _mockRepository.Setup(r => r.GetByIdAsync(
+        _mockRestaurantRepository.Setup(r => r.GetByIdAsync(
             TestConstants.ValidId,
             null,
             true,
@@ -59,15 +59,15 @@ public class UpdateRestaurantCommandHandlerTests
         var command = new UpdateRestaurantCommand { Id = TestConstants.ValidId };
         var restaurant = new Restaurant() { Id = TestConstants.ValidId };
         
-        _mockRepository.Setup(r => r.GetByIdAsync(
+        _mockRestaurantRepository.Setup(r => r.GetByIdAsync(
             TestConstants.ValidId,
             null,
             true,
             TestConstants.EmptyToken
         )).ReturnsAsync(restaurant);
         
-        _mockAuthorizationService.Setup(s => s.Authorize(It.IsAny<Restaurant>()))
-                                 .Returns(false);
+        _stubAuthorizationService.Setup(s => s.AuthorizeAsync(It.IsAny<Restaurant>(), CancellationToken.None))
+                                 .ReturnsAsync(false);
         //Act, Assert
         await Assert.ThrowsAsync<ForbiddenException>(async () =>
         {
@@ -83,22 +83,22 @@ public class UpdateRestaurantCommandHandlerTests
         var command = new UpdateRestaurantCommand { Id = TestConstants.ValidId };
         var restaurant = new Restaurant() { Id = TestConstants.ValidId };
         
-        _mockRepository.Setup(r => r.GetByIdAsync(
+        _mockRestaurantRepository.Setup(r => r.GetByIdAsync(
             TestConstants.ValidId,
             null,
             true,
             TestConstants.EmptyToken
         )).ReturnsAsync(restaurant);
         
-        _mockAuthorizationService.Setup(s => s.Authorize(It.IsAny<Restaurant>()))
-                                 .Returns(true);
+        _stubAuthorizationService.Setup(s => s.AuthorizeAsync(It.IsAny<Restaurant>(), CancellationToken.None))
+                                 .ReturnsAsync(true);
         
-        _mockMapper.Setup(m => m.Map(command, restaurant))
+        _stubMapper.Setup(m => m.Map(command, restaurant))
                    .Returns(restaurant);
         //Act
         await _cut.Handle(command, TestConstants.EmptyToken);
         
         //Assert
-        _mockRepository.Verify(r => r.SaveChangesAsync(TestConstants.EmptyToken), Times.Once);
+        _mockRestaurantRepository.Verify(r => r.SaveChangesAsync(TestConstants.EmptyToken), Times.Once);
     }
 }

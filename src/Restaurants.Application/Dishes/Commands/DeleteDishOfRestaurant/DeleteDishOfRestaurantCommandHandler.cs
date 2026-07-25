@@ -39,7 +39,7 @@ public class DeleteDishOfRestaurantCommandHandler : IRequestHandler<DeleteDishOf
             throw new DishNotFoundException(request.RestaurantId, request.DishId);
         }
         
-        if (!_authorizationService.Authorize(dish.Restaurant))
+        if (!await _authorizationService.AuthorizeAsync(dish.Restaurant, cancellationToken))
         {
             throw new ForbiddenException("You are not authorized to delete a dish of this restaurant.");
         }

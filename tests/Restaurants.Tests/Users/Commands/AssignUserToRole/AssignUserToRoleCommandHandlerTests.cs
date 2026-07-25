@@ -13,14 +13,14 @@ namespace Restaurants.Tests.Users.Commands.AssignUserToRole;
 public class AssignUserToRoleCommandHandlerTests
 {
     private readonly AssignUserToRoleCommandHandler _cut;
-    private readonly Mock<IUserRepository> _mockUserRepository;
+    private readonly Mock<IUserRepository> _stubUserRepository;
 
     public AssignUserToRoleCommandHandlerTests()
     {
-        _mockUserRepository = new Mock<IUserRepository>();
-        var mockLogger = new Mock<ILogger<AssignUserToRoleCommandHandler>>();
+        _stubUserRepository = new Mock<IUserRepository>();
+        var dummyLogger = new Mock<ILogger<AssignUserToRoleCommandHandler>>();
         
-        _cut = new AssignUserToRoleCommandHandler(_mockUserRepository.Object, mockLogger.Object);
+        _cut = new AssignUserToRoleCommandHandler(_stubUserRepository.Object, dummyLogger.Object);
     }
     
     [Fact]
@@ -30,7 +30,7 @@ public class AssignUserToRoleCommandHandlerTests
         //Arrange
         var command = new AssignUserToRoleCommand(TestConstants.ValidId, Roles.Owner);
         
-        _mockUserRepository.Setup(r => r.GetByIdAsync(command.UserId))
+        _stubUserRepository.Setup(r => r.GetByIdAsync(command.UserId))
                            .ReturnsAsync(default(User));
         //Act, Assert
         await Assert.ThrowsAsync<UserNotFoundException>(async () =>
@@ -49,10 +49,10 @@ public class AssignUserToRoleCommandHandlerTests
         var errors = new[] { "Test Error" };
         var result = Result.Failure(errors);
         
-        _mockUserRepository.Setup(r => r.GetByIdAsync(command.UserId))
+        _stubUserRepository.Setup(r => r.GetByIdAsync(command.UserId))
                            .ReturnsAsync(user);
 
-        _mockUserRepository.Setup(r => r.AssignUserToRoleAsync(user, Roles.Owner))
+        _stubUserRepository.Setup(r => r.AssignUserToRoleAsync(user, Roles.Owner))
                            .ReturnsAsync(result);
         //Act, Assert
         var exception = await Assert.ThrowsAsync<IdentityOperationException>(async () =>
@@ -79,13 +79,13 @@ public class AssignUserToRoleCommandHandlerTests
         var expectedRoles = new[] { Roles.User, Roles.Owner };
         var expectedDto = new AssignUserToRoleDto(user.Email, expectedRoles);
         
-        _mockUserRepository.Setup(r => r.GetByIdAsync(command.UserId))
+        _stubUserRepository.Setup(r => r.GetByIdAsync(command.UserId))
                            .ReturnsAsync(user);
 
-        _mockUserRepository.Setup(r => r.AssignUserToRoleAsync(user, Roles.Owner))
+        _stubUserRepository.Setup(r => r.AssignUserToRoleAsync(user, Roles.Owner))
                            .ReturnsAsync(result);
         
-        _mockUserRepository.Setup(r => r.GetRolesAsync(user))
+        _stubUserRepository.Setup(r => r.GetRolesAsync(user))
                            .ReturnsAsync(expectedRoles);
         //Act
         var actual = await _cut.Handle(command, TestConstants.EmptyToken);

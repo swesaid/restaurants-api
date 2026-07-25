@@ -1,7 +1,8 @@
 using System.Net.Http.Headers;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.Extensions.DependencyInjection;
 using Respawn;
-using Restaurants.Infrastructure.Constants;
+using Restaurants.Domain.Entities;
 using Restaurants.Infrastructure.Persistence;
 
 namespace Restaurants.IntegrationTests.Configurations;
@@ -40,14 +41,34 @@ public abstract class IntegrationTestBase : IAsyncLifetime
         await _respawner.ResetAsync(connection);
     }
 
-    internal async Task ExecuteDbContextAsync(Func<RestaurantDbContext, Task> action)
+    private async Task ExecuteScopeAsync<TService>(Func<TService, Task> action) where TService : notnull
     {
         await using var scope = Factory.Services.CreateAsyncScope();
-        var dbContext = scope.ServiceProvider.GetRequiredService<RestaurantDbContext>();
-        await action(dbContext);
+        var service = scope.ServiceProvider.GetRequiredService<TService>();
+        await action(service);
+    }
+
+    private async Task ExecuteScopesAsync<T1, T2>(Func<T1, T2, Task> action) where T1 : notnull where T2 : notnull
+    {
+        await using var scope = Factory.Services.CreateAsyncScope();
+        var service1 = scope.ServiceProvider.GetRequiredService<T1>();
+        var service2 = scope.ServiceProvider.GetRequiredService<T2>();
+        await action(service1, service2);
     }
     
-    protected void AuthenticateAsUser(int userId, string role, DateOnly dateOfBirth, string country)
+    private protected Task ExecuteDbContextAsync(Func<RestaurantDbContext, Task> action)
+        => ExecuteScopeAsync(action);
+    
+    private protected Task ExecuteIdentityAsync(Func<UserManager<User>, RoleManager<IdentityRole<int>>, Task> action)
+        => ExecuteScopesAsync(action);
+
+    private protected Task ExecuteRoleManagerAsync(Func<RoleManager<IdentityRole<int>>, Task> action)
+        => ExecuteScopeAsync(action);
+    
+    private protected Task ExecuteUserManagerAsync(Func<UserManager<User>, Task> action)
+        => ExecuteScopeAsync(action);
+    
+    protected void AuthenticateAsUser(int userId, string role)
     {
         Client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue(TestAuthHandler.AuthenticationScheme);
         
@@ -56,12 +77,6 @@ public abstract class IntegrationTestBase : IAsyncLifetime
 
         Client.DefaultRequestHeaders.Remove("X-Test-Role");
         Client.DefaultRequestHeaders.Add("X-Test-Role", role);
-        
-        Client.DefaultRequestHeaders.Remove("X-Test-Date-Of-Birth");
-        Client.DefaultRequestHeaders.Add("X-Test-Date-Of-Birth", dateOfBirth.ToString(AppClaimTypes.DateOfBirthFormat));
-        
-        Client.DefaultRequestHeaders.Remove("X-Test-Country");
-        Client.DefaultRequestHeaders.Add("X-Test-Country", country);
     }
     
     public Task DisposeAsync()

@@ -4,5 +4,6 @@ namespace Restaurants.Application.Restaurants;
 
 public interface IRestaurantAuthorizationService
 {
-    bool Authorize(Restaurant restaurant);
+    Task<bool> AuthorizeAsync(Restaurant restaurant, CancellationToken cancellationToken = default);
+    Task<bool> AuthorizeCreateAsync(CancellationToken cancellationToken = default);
 }

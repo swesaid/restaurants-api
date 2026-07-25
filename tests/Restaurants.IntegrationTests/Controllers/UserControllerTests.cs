@@ -1,11 +1,10 @@
 using System.Net;
 using System.Net.Http.Json;
-using System.Text.Json;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
-using Restaurants.API.Models;
+using Restaurants.API.Models.User;
 using Restaurants.Application.Users.DTO;
 using Restaurants.Domain.Constants;
 using Restaurants.IntegrationTests.Configurations;
@@ -29,7 +28,7 @@ public class UserControllerTests : IntegrationTestBase
         //Arrange
         var request = new AssignUserToRoleRequest { Role = "Super Admin" };
         
-        AuthenticateAsUser(TestConstants.ValidId + 1, Roles.Owner, TestConstants.ValidDateOfBirth, TestConstants.ValidCountry);
+        AuthenticateAsUser(TestConstants.ValidId + 1, Roles.Owner);
         
         //Act
         var response = await Client.PostAsJsonAsync($"{RequestUri}/{TestConstants.ValidId}/roles", request);
@@ -44,30 +43,28 @@ public class UserControllerTests : IntegrationTestBase
     {
         //Arrange
         var request = new AssignUserToRoleRequest { Role = "Super Admin" };
-        var expectedErrors = new List<string> {"Invalid role."};
+        var expectedErrors = new Dictionary<string, string[]>
+        {
+            ["Role"] = ["Invalid role."]
+        };
         
-        AuthenticateAsUser(TestConstants.ValidId + 1, Roles.Admin, TestConstants.ValidDateOfBirth, TestConstants.ValidCountry);
+        
+        AuthenticateAsUser(TestConstants.ValidId + 1, Roles.Admin);
         
         //Act
         var response = await Client.PostAsJsonAsync($"{RequestUri}/{TestConstants.ValidId}/roles", request);
-        var problemDetails = await response.Content.ReadFromJsonAsync<ProblemDetails>();
+        var problemDetails = await response.Content.ReadFromJsonAsync<ValidationProblemDetails>();
         
         //Assert
         Assert.NotNull(problemDetails);
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
         
-        var errorsElement = (JsonElement)problemDetails.Extensions["errors"]!;
-
-        var actualErrors = errorsElement.EnumerateObject()
-            .SelectMany(property => property.Value.EnumerateArray())
-            .Select(error => error.GetString()!)
-            .ToList();
-        
         Assert.Multiple(() =>
         {
             Assert.Equal(StatusCodes.Status400BadRequest, problemDetails.Status);
             Assert.Equal("Validation Failed", problemDetails.Title);
-            Assert.Equivalent(expectedErrors, actualErrors);
+            Assert.Equal("One or more validation failures have occurred.", problemDetails.Detail);
+            Assert.Equivalent(expectedErrors, problemDetails.Errors);
         });
     }
     
@@ -78,7 +75,7 @@ public class UserControllerTests : IntegrationTestBase
         //Arrange
         var request = new AssignUserToRoleRequest { Role = Roles.User };
         
-        AuthenticateAsUser(TestConstants.ValidId, Roles.Admin, TestConstants.ValidDateOfBirth, TestConstants.ValidCountry);
+        AuthenticateAsUser(TestConstants.ValidId, Roles.Admin);
         
         //Act
         var response = await Client.PostAsJsonAsync($"{RequestUri}/{TestConstants.ValidId + 1}/roles", request);
@@ -117,7 +114,7 @@ public class UserControllerTests : IntegrationTestBase
             await db.SaveChangesAsync();
         });
         
-        AuthenticateAsUser(user.Id + 1, Roles.Admin, TestConstants.ValidDateOfBirth, TestConstants.ValidCountry);
+        AuthenticateAsUser(user.Id + 1, Roles.Admin);
         
         //Act
         var response = await Client.PostAsJsonAsync($"{RequestUri}/{user.Id}/roles", request);
@@ -139,7 +136,7 @@ public class UserControllerTests : IntegrationTestBase
     public async Task DeleteUserFromRole_ForNonAdminUsers_ReturnsForbidden()
     {
         //Arrange
-        AuthenticateAsUser(TestConstants.ValidId + 1, Roles.Owner, TestConstants.ValidDateOfBirth, TestConstants.ValidCountry);
+        AuthenticateAsUser(TestConstants.ValidId + 1, Roles.Owner);
         
         //Act
         var response = await Client.DeleteAsync($"{RequestUri}/{TestConstants.ValidId}/roles/{Roles.Owner}");
@@ -173,7 +170,7 @@ public class UserControllerTests : IntegrationTestBase
             await db.SaveChangesAsync();
         });
         
-        AuthenticateAsUser(user.Id + 1, Roles.Admin, TestConstants.ValidDateOfBirth, TestConstants.ValidCountry);
+        AuthenticateAsUser(user.Id + 1, Roles.Admin);
 
         //Act
         var response = await Client.DeleteAsync($"{RequestUri}/{user.Id}/roles/{role.Name}");

@@ -12,14 +12,14 @@ namespace Restaurants.Tests.Users.Commands.RemoveUserFromRole;
 public class RemoveUserFromRoleCommandHandlerTests
 {
     private readonly RemoveUserFromRoleCommandHandler _cut;
-    private readonly Mock<IUserRepository> _mockUserRepository;
+    private readonly Mock<IUserRepository> _stubUserRepository;
 
     public RemoveUserFromRoleCommandHandlerTests()
     {
-        _mockUserRepository = new Mock<IUserRepository>();
-        var mockLogger = new Mock<ILogger<RemoveUserFromRoleCommandHandler>>();
+        _stubUserRepository = new Mock<IUserRepository>();
+        var dummyLogger = new Mock<ILogger<RemoveUserFromRoleCommandHandler>>();
         
-        _cut = new RemoveUserFromRoleCommandHandler(_mockUserRepository.Object, mockLogger.Object);
+        _cut = new RemoveUserFromRoleCommandHandler(_stubUserRepository.Object, dummyLogger.Object);
     }
     
     [Fact]
@@ -29,7 +29,7 @@ public class RemoveUserFromRoleCommandHandlerTests
         //Arrange
         var command = new RemoveUserFromRoleCommand(TestConstants.ValidId, Roles.Owner);
         
-        _mockUserRepository.Setup(r => r.GetByIdAsync(command.UserId))
+        _stubUserRepository.Setup(r => r.GetByIdAsync(command.UserId))
                            .ReturnsAsync(default(User));
         //Act, Assert
         await Assert.ThrowsAsync<UserNotFoundException>(async () =>
@@ -48,10 +48,10 @@ public class RemoveUserFromRoleCommandHandlerTests
         var errors = new[] { "Test Error" };
         var result = Result.Failure(errors);
         
-        _mockUserRepository.Setup(r => r.GetByIdAsync(command.UserId))
+        _stubUserRepository.Setup(r => r.GetByIdAsync(command.UserId))
                            .ReturnsAsync(user);
 
-        _mockUserRepository.Setup(r => r.RemoveUserFromRoleAsync(user, Roles.Owner))
+        _stubUserRepository.Setup(r => r.RemoveUserFromRoleAsync(user, Roles.Owner))
                            .ReturnsAsync(result);
         //Act, Assert
         var exception = await Assert.ThrowsAsync<IdentityOperationException>(async () =>

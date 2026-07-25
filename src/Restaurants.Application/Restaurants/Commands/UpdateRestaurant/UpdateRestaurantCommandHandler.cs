@@ -38,7 +38,7 @@ public class UpdateRestaurantCommandHandler : IRequestHandler<UpdateRestaurantCo
             throw new RestaurantNotFoundException(request.Id);
         }
 
-        if (!_authorizationService.Authorize(restaurant))
+        if (!await _authorizationService.AuthorizeAsync(restaurant, cancellationToken))
         {
             throw new ForbiddenException("You are not authorized to update this restaurant.");
         }

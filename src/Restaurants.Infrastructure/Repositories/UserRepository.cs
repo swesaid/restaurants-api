@@ -1,5 +1,7 @@
 using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
 using Restaurants.Domain.Common;
+using Restaurants.Domain.Constants;
 using Restaurants.Domain.Entities;
 using Restaurants.Domain.Repositories;
 using Restaurants.Infrastructure.Extensions;
@@ -61,5 +63,35 @@ internal class UserRepository : IUserRepository
         var identityResult = await _userManager.RemoveFromRoleAsync(user, role);
 
         return identityResult.ToResult();
+    }
+
+    public async Task<DateOnly?> GetDateOfBirthAsync(int userId, CancellationToken cancellationToken = default)
+    {
+        return await _userManager.Users.Where(u => u.Id == userId)
+                                       .Select(u => u.DateOfBirth)
+                                       .FirstOrDefaultAsync(cancellationToken);
+    }
+    
+    public async Task<Result> RegisterAsync(User user, string password, bool isOwner, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(user);
+        ArgumentException.ThrowIfNullOrWhiteSpace(password);
+
+        var createResult = await _userManager.CreateAsync(user, password);
+        if (!createResult.Succeeded)
+        {
+            return createResult.ToResult();
+        }
+
+        var roles = isOwner ? new[] { Roles.User, Roles.Owner } : 
+                              new[] { Roles.User };
+
+        var roleResult = await _userManager.AddToRolesAsync(user, roles);
+        if (!roleResult.Succeeded)
+        {
+            return roleResult.ToResult();
+        }
+
+        return Result.Success();
     }
 }
