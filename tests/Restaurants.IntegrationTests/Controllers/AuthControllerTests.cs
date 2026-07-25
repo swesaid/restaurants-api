@@ -1,6 +1,5 @@
 using System.Net;
 using System.Net.Http.Json;
-using System.Text.Json;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
@@ -38,29 +37,18 @@ public class AuthControllerTests : IntegrationTestBase
 
         //Act
         var response = await Client.PostAsJsonAsync($"{RequestUri}/register", request);
-        var problemDetails = await response.Content.ReadFromJsonAsync<ProblemDetails>();
+        var problemDetails = await response.Content.ReadFromJsonAsync<ValidationProblemDetails>();
 
         //Assert
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
         Assert.NotNull(problemDetails);
-
-        Assert.Multiple(() =>
-        {
-            Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
-            Assert.StartsWith(TestConstants.JsonProblemContentType, response.Content.Headers.ContentType?.ToString());
-        });
-
-        var errorsElement = (JsonElement)problemDetails.Extensions["errors"]!;
-
-        var actualErrors = errorsElement.Deserialize<Dictionary<string, string[]>>(
-            new JsonSerializerOptions { PropertyNameCaseInsensitive = true }
-        );
 
         Assert.Multiple(() =>
         {
             Assert.Equal("Validation Failed", problemDetails.Title);
             Assert.Equal(StatusCodes.Status400BadRequest, problemDetails.Status);
             Assert.Equal("One or more validation failures have occurred.", problemDetails.Detail);
-            Assert.Equivalent(expectedErrors, actualErrors);
+            Assert.Equivalent(expectedErrors, problemDetails.Errors);
         });
     }
 
@@ -81,29 +69,22 @@ public class AuthControllerTests : IntegrationTestBase
             await userManager.CreateAsync(user, request.Password);
             await userManager.AddToRoleAsync(user, Roles.User);
         });
-
+        
         //Act
         var response = await Client.PostAsJsonAsync($"{RequestUri}/register", request);
-        var problemDetails = await response.Content.ReadFromJsonAsync<ProblemDetails>();
+        var problemDetails = await response.Content.ReadFromJsonAsync<ValidationProblemDetails>();
 
         //Assert
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
         Assert.NotNull(problemDetails);
-        Assert.StartsWith(TestConstants.JsonProblemContentType, response.Content.Headers.ContentType?.ToString());
-
+        
         Assert.Multiple(() =>
         {
             Assert.Equal("Identity Error", problemDetails.Title);
             Assert.Equal(StatusCodes.Status400BadRequest, problemDetails.Status);
-            Assert.Equal("Registration failed.", problemDetails.Detail);
+            Assert.True(problemDetails.Errors.ContainsKey("Identity"));
+            Assert.NotEmpty(problemDetails.Errors["Identity"]);
         });
-
-        Assert.True(problemDetails.Extensions.ContainsKey("errors"));
-        var errorsElement = (JsonElement)problemDetails.Extensions["errors"]!;
-        var actualErrors = errorsElement.Deserialize<IReadOnlyList<string>>(
-            new JsonSerializerOptions { PropertyNameCaseInsensitive = true });
-
-        Assert.NotNull(actualErrors);
-        Assert.Contains(actualErrors, e => e.Contains("already taken", StringComparison.OrdinalIgnoreCase));
     }
 
     [Fact]

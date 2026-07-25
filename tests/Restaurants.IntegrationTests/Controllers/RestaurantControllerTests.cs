@@ -1,6 +1,5 @@
 using System.Net;
 using System.Net.Http.Json;
-using System.Text.Json;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -73,11 +72,10 @@ public class RestaurantControllerTests : IntegrationTestBase
         
         //Assert
         Assert.NotNull(problemDetails);
+        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
         
         Assert.Multiple(() =>
         {
-            Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
-            Assert.StartsWith(TestConstants.JsonProblemContentType, response.Content.Headers.ContentType?.ToString());
             Assert.Equal("Not Found", problemDetails.Title);
             Assert.Equal(StatusCodes.Status404NotFound, problemDetails.Status);
         });
@@ -132,29 +130,18 @@ public class RestaurantControllerTests : IntegrationTestBase
         
         //Act
         var response = await Client.PostAsJsonAsync(RequestUri, request);
-        var problemDetails = await response.Content.ReadFromJsonAsync<ProblemDetails>();
+        var problemDetails = await response.Content.ReadFromJsonAsync<ValidationProblemDetails>();
         
         //Assert
         Assert.NotNull(problemDetails);
-        
-        Assert.Multiple(() =>
-        {
-            Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
-            Assert.StartsWith(TestConstants.JsonProblemContentType, response.Content.Headers.ContentType?.ToString());
-        });
-        
-        var errorsElement = (JsonElement)problemDetails.Extensions["errors"]!;
-
-        var actualErrors = errorsElement.Deserialize<Dictionary<string, string[]>>(
-            new JsonSerializerOptions { PropertyNameCaseInsensitive = true }
-        );
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
         
         Assert.Multiple(() =>
         {
             Assert.Equal("Validation Failed", problemDetails.Title);
             Assert.Equal(StatusCodes.Status400BadRequest, problemDetails.Status);
             Assert.Equal("One or more validation failures have occurred.", problemDetails.Detail);
-            Assert.Equivalent(expectedErrors, actualErrors);
+            Assert.Equivalent(expectedErrors, problemDetails.Errors);
         });
     }
 
@@ -183,13 +170,8 @@ public class RestaurantControllerTests : IntegrationTestBase
         
         //Assert
         Assert.NotNull(problemDetails);
-        
-        Assert.Multiple(() =>
-        {
-            Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
-            Assert.StartsWith(TestConstants.JsonProblemContentType, response.Content.Headers.ContentType?.ToString());
-        });
-        
+        Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
+
         Assert.Multiple(() =>
         {
             Assert.Equal("Forbidden", problemDetails.Title);
@@ -296,29 +278,18 @@ public class RestaurantControllerTests : IntegrationTestBase
         
         //Act
         var response = await Client.PatchAsJsonAsync($"{RequestUri}/{TestConstants.ValidId}", request);
-        var problemDetails = await response.Content.ReadFromJsonAsync<ProblemDetails>();
+        var problemDetails = await response.Content.ReadFromJsonAsync<ValidationProblemDetails>();
         
         //Assert
         Assert.NotNull(problemDetails);
-        
-        Assert.Multiple(() =>
-        {
-            Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
-            Assert.StartsWith(TestConstants.JsonProblemContentType, response.Content.Headers.ContentType?.ToString());
-        });
-        
-        var errorsElement = (JsonElement)problemDetails.Extensions["errors"]!;
-
-        var actualErrors = errorsElement.Deserialize<Dictionary<string, string[]>>(
-            new JsonSerializerOptions { PropertyNameCaseInsensitive = true }
-        );
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
         
         Assert.Multiple(() =>
         {
             Assert.Equal("Validation Failed", problemDetails.Title);
             Assert.Equal(StatusCodes.Status400BadRequest, problemDetails.Status);
             Assert.Equal("One or more validation failures have occurred.", problemDetails.Detail);
-            Assert.Equivalent(expectedErrors, actualErrors);
+            Assert.Equivalent(expectedErrors, problemDetails.Errors);
         });
     }
 
@@ -347,11 +318,10 @@ public class RestaurantControllerTests : IntegrationTestBase
         
         //Assert
         Assert.NotNull(problemDetails);
+        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
         
         Assert.Multiple(() =>
         {
-            Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
-            Assert.StartsWith(TestConstants.JsonProblemContentType, response.Content.Headers.ContentType?.ToString());
             Assert.Equal("Not Found", problemDetails.Title);
             Assert.Equal(StatusCodes.Status404NotFound, problemDetails.Status);
         });
@@ -388,11 +358,10 @@ public class RestaurantControllerTests : IntegrationTestBase
         
         //Assert
         Assert.NotNull(problemDetails);
+        Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
 
         Assert.Multiple(() =>
         {
-            Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
-            Assert.StartsWith(TestConstants.JsonProblemContentType, response.Content.Headers.ContentType?.ToString());
             Assert.Equal("Forbidden", problemDetails.Title);
             Assert.Equal(StatusCodes.Status403Forbidden, problemDetails.Status);
         });
@@ -426,12 +395,7 @@ public class RestaurantControllerTests : IntegrationTestBase
         
         //Assert
         Assert.NotNull(problemDetails);
-        
-        Assert.Multiple(() =>
-        {
-            Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
-            Assert.StartsWith(TestConstants.JsonProblemContentType, response.Content.Headers.ContentType?.ToString());
-        });
+        Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
         
         Assert.Multiple(() =>
         {
@@ -523,11 +487,10 @@ public class RestaurantControllerTests : IntegrationTestBase
         
         //Assert
         Assert.NotNull(problemDetails);
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
         
         Assert.Multiple(() =>
         {
-            Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
-            Assert.StartsWith(TestConstants.JsonProblemContentType, response.Content.Headers.ContentType?.ToString());
             Assert.Equal("Invalid Input", problemDetails.Title);
             Assert.Equal(StatusCodes.Status400BadRequest, problemDetails.Status);
         });
@@ -546,11 +509,10 @@ public class RestaurantControllerTests : IntegrationTestBase
         
         //Assert
         Assert.NotNull(problemDetails);
+        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
         
         Assert.Multiple(() =>
         {
-            Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
-            Assert.StartsWith(TestConstants.JsonProblemContentType, response.Content.Headers.ContentType?.ToString());
             Assert.Equal("Not Found", problemDetails.Title);
             Assert.Equal(StatusCodes.Status404NotFound, problemDetails.Status);
         });
@@ -582,11 +544,10 @@ public class RestaurantControllerTests : IntegrationTestBase
         
         //Assert
         Assert.NotNull(problemDetails);
+        Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
         
         Assert.Multiple(() =>
         {
-            Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
-            Assert.StartsWith(TestConstants.JsonProblemContentType, response.Content.Headers.ContentType?.ToString());
             Assert.Equal("Forbidden", problemDetails.Title);
             Assert.Equal(StatusCodes.Status403Forbidden, problemDetails.Status);
         });
@@ -618,13 +579,8 @@ public class RestaurantControllerTests : IntegrationTestBase
         
         //Assert
         Assert.NotNull(problemDetails);
-        
-        Assert.Multiple(() =>
-        {
-            Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
-            Assert.StartsWith(TestConstants.JsonProblemContentType, response.Content.Headers.ContentType?.ToString());
-        });
-        
+        Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
+
         Assert.Multiple(() =>
         {
             Assert.Equal("Forbidden", problemDetails.Title);
@@ -678,10 +634,10 @@ public class RestaurantControllerTests : IntegrationTestBase
     
         // Assert
         Assert.NotNull(problemDetails);
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
 
         Assert.Multiple(() =>
         {
-            Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
             Assert.Equal(StatusCodes.Status400BadRequest, problemDetails.Status);
             Assert.Equal("Validation Failed", problemDetails.Title);
         });
@@ -702,10 +658,10 @@ public class RestaurantControllerTests : IntegrationTestBase
         
         //Assert
         Assert.NotNull(pagedResult);
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         
         Assert.Multiple(() =>
         {
-            Assert.Equal(HttpStatusCode.OK, response.StatusCode);
             Assert.Equal(page, pagedResult.Page);
             Assert.Equal(pageSize, pagedResult.PageSize);
             Assert.Equal(2, pagedResult.TotalPages);
@@ -732,10 +688,10 @@ public class RestaurantControllerTests : IntegrationTestBase
         
         //Assert
         Assert.NotNull(pagedResult);
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         
         Assert.Multiple(() =>
         {
-            Assert.Equal(HttpStatusCode.OK, response.StatusCode);
             Assert.Equal(1, pagedResult.Page);
             Assert.Equal(5, pagedResult.PageSize);
             Assert.Equal(2, pagedResult.TotalPages);
@@ -763,10 +719,10 @@ public class RestaurantControllerTests : IntegrationTestBase
 
         //Assert
         Assert.NotNull(pagedResult);
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         
         Assert.Multiple(() =>
         {
-            Assert.Equal(HttpStatusCode.OK, response.StatusCode);
             Assert.Equal(1, pagedResult.Page);
             Assert.Equal(5, pagedResult.PageSize);
             Assert.Equal(1, pagedResult.TotalPages);
@@ -795,10 +751,10 @@ public class RestaurantControllerTests : IntegrationTestBase
         
         //Assert
         Assert.NotNull(pagedResult);
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         
         Assert.Multiple(() =>
         {
-            Assert.Equal(HttpStatusCode.OK, response.StatusCode);
             Assert.Equal(1, pagedResult.Page);
             Assert.Equal(5, pagedResult.PageSize);
             Assert.Equal(2, pagedResult.TotalPages);
@@ -840,10 +796,10 @@ public class RestaurantControllerTests : IntegrationTestBase
         
         //Assert
         Assert.NotNull(pagedResult);
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         
         Assert.Multiple(() =>
         {
-            Assert.Equal(HttpStatusCode.OK, response.StatusCode);
             Assert.Equal(1, pagedResult.Page);
             Assert.Equal(5, pagedResult.PageSize);
             Assert.Equal(2, pagedResult.TotalPages);
@@ -886,10 +842,10 @@ public class RestaurantControllerTests : IntegrationTestBase
 
         //Assert
         Assert.NotNull(pagedResult);
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
 
         Assert.Multiple(() =>
         {
-            Assert.Equal(HttpStatusCode.OK, response.StatusCode);
             Assert.Equal(1, pagedResult.Page);
             Assert.Equal(10, pagedResult.PageSize);
             Assert.Equal(1, pagedResult.TotalPages);

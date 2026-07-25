@@ -1,6 +1,5 @@
 using System.Net;
 using System.Net.Http.Json;
-using System.Text.Json;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
@@ -44,30 +43,28 @@ public class UserControllerTests : IntegrationTestBase
     {
         //Arrange
         var request = new AssignUserToRoleRequest { Role = "Super Admin" };
-        var expectedErrors = new List<string> {"Invalid role."};
+        var expectedErrors = new Dictionary<string, string[]>
+        {
+            ["Role"] = ["Invalid role."]
+        };
+        
         
         AuthenticateAsUser(TestConstants.ValidId + 1, Roles.Admin);
         
         //Act
         var response = await Client.PostAsJsonAsync($"{RequestUri}/{TestConstants.ValidId}/roles", request);
-        var problemDetails = await response.Content.ReadFromJsonAsync<ProblemDetails>();
+        var problemDetails = await response.Content.ReadFromJsonAsync<ValidationProblemDetails>();
         
         //Assert
         Assert.NotNull(problemDetails);
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
         
-        var errorsElement = (JsonElement)problemDetails.Extensions["errors"]!;
-
-        var actualErrors = errorsElement.EnumerateObject()
-            .SelectMany(property => property.Value.EnumerateArray())
-            .Select(error => error.GetString()!)
-            .ToList();
-        
         Assert.Multiple(() =>
         {
             Assert.Equal(StatusCodes.Status400BadRequest, problemDetails.Status);
             Assert.Equal("Validation Failed", problemDetails.Title);
-            Assert.Equivalent(expectedErrors, actualErrors);
+            Assert.Equal("One or more validation failures have occurred.", problemDetails.Detail);
+            Assert.Equivalent(expectedErrors, problemDetails.Errors);
         });
     }
     
