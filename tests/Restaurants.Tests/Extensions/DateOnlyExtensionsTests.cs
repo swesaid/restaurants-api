@@ -36,7 +36,7 @@ public class DateOnlyExtensionsTests
     public void IsWithinAgeRange_ForTheDateOfBirthLessThanMinimumAge_ReturnsFalse()
     {
         //Arrange
-        var date = new DateOnly(2008, 12, 12);  //Age is 18 by year arithmetic, but it has not reached the 18
+        var date = DateOnly.FromDateTime(DateTime.UtcNow).AddYears(-DomainConstants.UserMinAge).AddDays(1);  //Turns the minimum age tomorrow
 
         //Act
         var result = date.IsWithinAgeRange(DomainConstants.UserMinAge, DomainConstants.UserMaxAge);
